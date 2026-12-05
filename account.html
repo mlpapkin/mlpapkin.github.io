@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <meta name="description" content="MlpAPK account — রেটিং ও মন্তব্যের জন্য সাইন ইন বা রেজিস্ট্রেশন করুন।">
+  <title>অ্যাকাউন্ট — MlpAPK</title>
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body class="auth-page">
+  <header class="site-header shell">
+    <a class="brand" href="/" aria-label="MlpAPK হোম">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span><span class="brand-name">MlpAPK</span><span class="brand-caption">আপনার Android অ্যাপ লাইব্রেরি</span></span>
+    </a>
+    <a class="subtle-link" href="/">অ্যাপগুলোতে ফিরে যান</a>
+  </header>
+  <main class="shell auth-layout">
+    <section class="auth-card" aria-labelledby="accountTitle">
+      <p class="section-eyebrow">MlpAPK সদস্য</p>
+      <h1 id="accountTitle">আপনার অ্যাকাউন্ট</h1>
+      <p>অ্যাপ রেটিং দিতে, মন্তব্য লিখতে বা নিজের রেটিং বদলাতে সাইন ইন করুন।</p>
+      <div class="auth-switch" role="tablist" aria-label="অ্যাকাউন্ট অপশন">
+        <button class="active" type="button" data-mode="login" role="tab" aria-selected="true">সাইন ইন</button>
+        <button type="button" data-mode="register" role="tab" aria-selected="false">নতুন অ্যাকাউন্ট</button>
+      </div>
+      <div class="notice">রেজিস্ট্রেশনের জন্য আপনার ইমেইল ও একটি পাসওয়ার্ড ব্যবহার করুন। ইমেইল নিশ্চিত করতে বলা হলে ইনবক্সের নির্দেশনা অনুসরণ করুন।</div>
+      <form id="loginForm" class="form-stack">
+        <div class="form-control"><label for="loginEmail">ইমেইল</label><input id="loginEmail" name="email" type="email" autocomplete="email" required placeholder="name@example.com"></div>
+        <div class="form-control"><label for="loginPassword">পাসওয়ার্ড</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" required minlength="8"></div>
+        <p class="form-status" id="loginStatus" role="status"></p>
+        <button class="button" type="submit" id="loginButton">সাইন ইন করুন</button>
+      </form>
+      <form id="registerForm" class="form-stack" hidden>
+        <div class="form-control"><label for="displayName">আপনার নাম</label><input id="displayName" name="displayName" required maxlength="50" autocomplete="name" placeholder="যে নামে মন্তব্য দেখাবে"></div>
+        <div class="form-control"><label for="registerEmail">ইমেইল</label><input id="registerEmail" name="email" type="email" autocomplete="email" required placeholder="name@example.com"></div>
+        <div class="form-control"><label for="registerPassword">পাসওয়ার্ড</label><input id="registerPassword" name="password" type="password" autocomplete="new-password" required minlength="8" placeholder="কমপক্ষে ৮ অক্ষর"></div>
+        <p class="form-status" id="registerStatus" role="status"></p>
+        <button class="button" type="submit" id="registerButton">অ্যাকাউন্ট তৈরি করুন</button>
+      </form>
+      <div id="signedInPanel" hidden>
+        <div class="notice" id="signedInText"></div>
+        <div class="header-actions">
+          <a class="button" id="returnLink" href="/">সাইটে ফিরে যান</a>
+          <button class="button button-light" id="accountLogout" type="button">লগআউট</button>
+        </div>
+      </div>
+      <div class="auth-footer">আপনার অ্যাকাউন্ট দিয়ে শুধু রেটিং ও মন্তব্য করা যায়। অ্যাপ আপলোড ও ব্যবস্থাপনা আলাদা অ্যাডমিন পেজে সীমাবদ্ধ।</div>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module">
+    import { supabase, ADMIN_UID } from "/assets/config.js";
+    const params = new URLSearchParams(location.search);
+    const rawNext = params.get("next") || "/";
+    const nextPath = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/";
+    const loginForm = document.getElementById("loginForm");
+    const registerForm = document.getElementById("registerForm");
+    const switchButtons = document.querySelectorAll("[data-mode]");
+
+    function setMode(mode) {
+      const registering = mode === "register";
+      loginForm.hidden = registering;
+      registerForm.hidden = !registering;
+      switchButtons.forEach(button => {
+        const active = button.dataset.mode === mode;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-selected", String(active));
+      });
+      document.getElementById("accountTitle").textContent = registering ? "নতুন অ্যাকাউন্ট" : "সাইন ইন করুন";
+    }
+    function status(id, message, error) {
+      const node = document.getElementById(id);
+      node.textContent = message;
+      node.classList.toggle("error", Boolean(error));
+    }
+    function goNext(user) {
+      location.assign(user?.id === ADMIN_UID ? "/admin.html" : nextPath);
+    }
+    function showSignedIn(user) {
+      loginForm.hidden = true;
+      registerForm.hidden = true;
+      document.querySelector(".auth-switch").hidden = true;
+      document.querySelector(".notice").hidden = true;
+      const panel = document.getElementById("signedInPanel");
+      panel.hidden = false;
+      document.getElementById("signedInText").textContent =
+        (user.user_metadata?.display_name || user.email || "আপনি") + " হিসেবে সাইন ইন আছেন।";
+      document.getElementById("returnLink").href = nextPath;
+    }
+
+    switchButtons.forEach(button => button.addEventListener("click", () => setMode(button.dataset.mode)));
+    loginForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      status("loginStatus", "সাইন ইন হচ্ছে…");
+      const form = new FormData(loginForm);
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: String(form.get("email") || "").trim(),
+        password: String(form.get("password") || "")
+      });
+      if (error || !data.user) {
+        status("loginStatus", error?.message || "ইমেইল বা পাসওয়ার্ড মিলছে না।", true);
+        return;
+      }
+      goNext(data.user);
+    });
+    registerForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = document.getElementById("registerButton");
+      button.disabled = true;
+      status("registerStatus", "অ্যাকাউন্ট তৈরি হচ্ছে…");
+      const form = new FormData(registerForm);
+      const name = String(form.get("displayName") || "").trim();
+      const email = String(form.get("email") || "").trim();
+      const password = String(form.get("password") || "");
+      const { data, error } = await supabase.auth.signUp({
+        email: email,
+        password: password,
+        options: { data: { display_name: name } }
+      });
+      button.disabled = false;
+      if (error) {
+        status("registerStatus", error.message || "অ্যাকাউন্ট তৈরি হয়নি। আবার চেষ্টা করুন।", true);
+        return;
+      }
+      if (data.session && data.user) {
+        goNext(data.user);
+        return;
+      }
+      status("registerStatus", "রেজিস্ট্রেশন হয়েছে। ইমেইলে নিশ্চিতকরণ বার্তা এলে সেটি সম্পন্ন করে আবার সাইন ইন করুন।");
+    });
+    document.getElementById("accountLogout").addEventListener("click", async () => {
+      await supabase.auth.signOut();
+      location.reload();
+    });
+
+    const { data } = await supabase.auth.getSession();
+    if (data.session?.user) showSignedIn(data.session.user);
+  </script>
+</body>
+</html>

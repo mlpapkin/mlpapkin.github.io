@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <meta name="robots" content="noindex,nofollow">
+  <title>অ্যাডমিন — MlpAPK</title>
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body class="admin-page">
+  <header class="site-header shell">
+    <a class="brand" href="/" aria-label="MlpAPK হোম">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span><span class="brand-name">MlpAPK</span><span class="brand-caption">Admin workspace</span></span>
+    </a>
+    <a class="subtle-link" href="/">পাবলিক সাইট</a>
+  </header>
+  <main class="shell admin-layout">
+    <section class="admin-login" id="adminLogin">
+      <div class="admin-panel">
+        <p class="section-eyebrow">সীমিত প্রবেশ</p>
+        <h1>অ্যাডমিন লগইন</h1>
+        <p>অ্যাপ প্রকাশ, লোগো যোগ এবং মন্তব্য পর্যালোচনা শুধু অ্যাডমিন অ্যাকাউন্টে পাওয়া যাবে।</p>
+        <form id="adminLoginForm" class="form-stack">
+          <div class="form-control"><label for="adminEmail">ইমেইল</label><input id="adminEmail" name="email" type="email" required autocomplete="username"></div>
+          <div class="form-control"><label for="adminPassword">পাসওয়ার্ড</label><input id="adminPassword" name="password" type="password" required autocomplete="current-password"></div>
+          <p class="form-status" id="adminLoginStatus" role="status"></p>
+          <button class="button" id="adminLoginButton" type="submit">অ্যাডমিন হিসেবে সাইন ইন</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="admin-dashboard" id="adminDashboard" hidden>
+      <div class="admin-toolbar">
+        <div><p class="section-eyebrow">MlpAPK নিয়ন্ত্রণ</p><h1>অ্যাডমিন প্যানেল</h1><p>অ্যাপ, লোগো এবং ব্যবহারকারীর মন্তব্য এখান থেকে পরিচালনা করুন।</p></div>
+        <button class="button button-light" id="adminLogout" type="button">লগআউট</button>
+      </div>
+      <section class="admin-section">
+        <h2>নতুন অ্যাপ প্রকাশ</h2>
+        <p>APK ৫০ MB-এর কম এবং লোগো PNG, JPG অথবা WebP হতে হবে।</p>
+        <form id="uploadForm">
+          <div class="admin-form-grid">
+            <div class="form-control"><label for="appName">অ্যাপের নাম *</label><input id="appName" name="appName" required maxlength="48"></div>
+            <div class="form-control"><label for="appVersion">ভার্সন</label><input id="appVersion" name="appVersion" maxlength="20" placeholder="1.0"></div>
+            <div class="form-control"><label for="appCategory">ক্যাটাগরি</label>
+              <select id="appCategory" name="appCategory"><option>টুলস</option><option>প্রোডাক্টিভিটি</option><option>শিক্ষা</option><option>অন্যান্য</option></select>
+            </div>
+            <div class="form-control"><label for="appIcon">লোগো না থাকলে দেখানো চিহ্ন</label>
+              <select id="appIcon" name="appIcon"><option value="✦">✦ স্টার</option><option value="⌗">⌗ QR</option><option value="৳">৳ হিসাব</option><option value="▣">▣ টুল</option><option value="📚">📚 শিক্ষা</option><option value="◉">◉ অন্যান্য</option></select>
+            </div>
+            <div class="form-control full-width"><label for="appDescription">অ্যাপের বিবরণ</label><textarea id="appDescription" name="appDescription" maxlength="180" placeholder="অ্যাপটি কী কাজ করে লিখুন"></textarea></div>
+            <div class="form-control"><label for="logoFile">অ্যাপের লোগো</label><input id="logoFile" name="logoFile" type="file" accept="image/png,image/jpeg,image/webp"><span class="form-help">সর্বোচ্চ ২ MB</span></div>
+            <div class="form-control"><label for="apkFile">APK ফাইল *</label><input id="apkFile" name="apkFile" type="file" accept=".apk,application/vnd.android.package-archive" required><span class="form-help">সর্বোচ্চ ৫০ MB</span></div>
+            <div class="preview-row full-width"><span class="preview-logo" id="logoPreview">M</span><span class="form-help">আপলোডের আগে লোগো প্রিভিউ</span></div>
+          </div>
+          <p class="form-status" id="uploadStatus" role="status"></p>
+          <button class="button" id="uploadButton" type="submit">অ্যাপ প্রকাশ করুন</button>
+        </form>
+      </section>
+      <section class="admin-section">
+        <h2>প্রকাশিত অ্যাপ</h2><p>অ্যাপের ফাইল ও তথ্য একসঙ্গে পরিচালনা করুন।</p>
+        <div class="management-list" id="managedApps"></div>
+      </section>
+      <section class="admin-section">
+        <h2>মন্তব্য পর্যালোচনা</h2><p>প্রয়োজনে অনুপযুক্ত রিভিউ সরিয়ে দিন।</p>
+        <div class="management-list" id="managedReviews"></div>
+      </section>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module">
+    import { supabase, ADMIN_UID, escapeHTML, logoURL, fileSize, formatDate } from "/assets/config.js";
+    const loginSection = document.getElementById("adminLogin");
+    const dashboard = document.getElementById("adminDashboard");
+    const toast = document.getElementById("toast");
+    let currentAdmin = null;
+    let apps = [];
+    let reviews = [];
+    let toastTimer = 0;
+
+    function setStatus(id, message, error) {
+      const node = document.getElementById(id);
+      node.textContent = message;
+      node.classList.toggle("error", Boolean(error));
+    }
+    function appArt(app) {
+      const fallback = escapeHTML(app.icon || String(app.name || "M").slice(0, 1));
+      const image = app.logo_path ? '<img src="' + escapeHTML(logoURL(app.logo_path)) +
+        '" alt="" onerror="this.hidden=true">' : "";
+      return '<span class="app-art">' + image + '<span class="logo-fallback" ' +
+        (app.logo_path ? "hidden" : "") + ">" + fallback + "</span></span>";
+    }
+    function showToast(message, isError) {
+      toast.textContent = message;
+      toast.classList.toggle("error", Boolean(isError));
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 3600);
+    }
+    function setAdmin(user) {
+      currentAdmin = user && user.id === ADMIN_UID ? user : null;
+      loginSection.hidden = Boolean(currentAdmin);
+      dashboard.hidden = !currentAdmin;
+      if (currentAdmin) loadDashboard();
+    }
+    async function loadDashboard() {
+      const appResult = await supabase.from("apps")
+        .select("id,name,category,version,icon,logo_path,apk_path,file_size,created_at")
+        .order("created_at", { ascending: false });
+      if (appResult.error) {
+        showToast("অ্যাপ তালিকা লোড হয়নি। আগে Supabase সেটআপ সম্পন্ন করুন।", true);
+        return;
+      }
+      apps = appResult.data || [];
+      document.getElementById("managedApps").innerHTML = apps.length ? apps.map(app =>
+        '<div class="manage-row"><div class="manage-ident">' + appArt(app) + '<div><strong>' +
+        escapeHTML(app.name) + '</strong><small>' + escapeHTML(app.category || "অন্যান্য") + " · " +
+        fileSize(app.file_size) + " · v" + escapeHTML(app.version || "1.0") +
+        '</small></div></div><button class="danger-button" type="button" data-delete-app="' +
+        escapeHTML(app.id) + '">মুছুন</button></div>').join("") :
+        '<div class="empty-state"><h3>এখনো কোনো অ্যাপ নেই</h3><p>উপরের ফর্ম থেকে প্রথম অ্যাপটি প্রকাশ করুন।</p></div>';
+
+      const reviewResult = await supabase.from("reviews")
+        .select("id,app_id,author_name,rating,comment,created_at").order("created_at", { ascending: false }).limit(100);
+      if (reviewResult.error) {
+        document.getElementById("managedReviews").innerHTML =
+          '<div class="empty-state"><p>রিভিউ টেবিল চালু হলে মন্তব্য এখানে দেখা যাবে।</p></div>';
+        return;
+      }
+      reviews = reviewResult.data || [];
+      const names = new Map(apps.map(app => [app.id, app.name]));
+      document.getElementById("managedReviews").innerHTML = reviews.length ? reviews.map(review =>
+        '<div class="manage-row"><div class="manage-ident"><div><strong>' +
+        escapeHTML(names.get(review.app_id) || "অ্যাপ") + " · " + escapeHTML(review.rating) + " ★" +
+        '</strong><small>' + escapeHTML(review.author_name || "ব্যবহারকারী") + " · " +
+        escapeHTML(formatDate(review.created_at)) + "<br>" + escapeHTML(review.comment || "শুধু রেটিং") +
+        '</small></div></div><button class="danger-button" type="button" data-delete-review="' +
+        escapeHTML(review.id) + '">সরান</button></div>').join("") :
+        '<div class="empty-state"><h3>এখনো কোনো মন্তব্য নেই</h3></div>';
+    }
+    document.getElementById("adminLoginForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = document.getElementById("adminLoginButton");
+      button.disabled = true;
+      setStatus("adminLoginStatus", "সাইন ইন হচ্ছে…");
+      const form = new FormData(event.currentTarget);
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: String(form.get("email") || "").trim(), password: String(form.get("password") || "")
+      });
+      button.disabled = false;
+      if (error || !data.user) {
+        setStatus("adminLoginStatus", error?.message || "ইমেইল বা পাসওয়ার্ড মিলছে না।", true);
+        return;
+      }
+      if (data.user.id !== ADMIN_UID) {
+        setStatus("adminLoginStatus", "এই অ্যাকাউন্টে অ্যাডমিন অনুমতি নেই।", true);
+        return;
+      }
+      setStatus("adminLoginStatus", "");
+      setAdmin(data.user);
+    });
+    document.getElementById("adminLogout").addEventListener("click", async () => {
+      await supabase.auth.signOut();
+      currentAdmin = null;
+      dashboard.hidden = true;
+      loginSection.hidden = false;
+    });
+    document.getElementById("logoFile").addEventListener("change", event => {
+      const file = event.target.files?.[0];
+      const preview = document.getElementById("logoPreview");
+      if (!file) { preview.textContent = "M"; return; }
+      preview.innerHTML = '<img alt="লোগো প্রিভিউ" src="' + URL.createObjectURL(file) + '">';
+    });
+    document.getElementById("uploadForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!currentAdmin) return;
+      const form = new FormData(event.currentTarget);
+      const apkFile = form.get("apkFile");
+      const logoFile = form.get("logoFile");
+      const button = document.getElementById("uploadButton");
+      const name = String(form.get("appName") || "").trim();
+      if (!apkFile || !apkFile.name.toLowerCase().endsWith(".apk") || apkFile.size > 50 * 1024 * 1024) {
+        setStatus("uploadStatus", "APK ফাইলটি .apk হতে হবে এবং ৫০ MB-এর কম হতে হবে।", true);
+        return;
+      }
+      if (logoFile && logoFile.size > 2 * 1024 * 1024) {
+        setStatus("uploadStatus", "লোগো ফাইলটি ২ MB-এর কম হতে হবে।", true);
+        return;
+      }
+      if (logoFile && !["image/png", "image/jpeg", "image/webp"].includes(logoFile.type)) {
+        setStatus("uploadStatus", "লোগোটি PNG, JPG বা WebP ফরম্যাটে দিন।", true);
+        return;
+      }
+      if (!name) { setStatus("uploadStatus", "অ্যাপের নাম লিখুন।", true); return; }
+      button.disabled = true;
+      setStatus("uploadStatus", "ফাইল আপলোড হচ্ছে…");
+      let logoPath = null;
+      let apkPath = null;
+      if (logoFile && logoFile.name) {
+        logoPath = Date.now() + "-" + crypto.randomUUID() + "." + logoFile.name.split(".").pop().toLowerCase();
+        const logoUpload = await supabase.storage.from("app-logos").upload(logoPath, logoFile, {
+          contentType: logoFile.type, upsert: false
+        });
+        if (logoUpload.error) {
+          button.disabled = false;
+          setStatus("uploadStatus", "লোগো আপলোড হয়নি। Supabase লোগো সেটআপ পরীক্ষা করুন।", true);
+          return;
+        }
+      }
+      apkPath = Date.now() + "-" + crypto.randomUUID() + ".apk";
+      const apkUpload = await supabase.storage.from("apks").upload(apkPath, apkFile, {
+        contentType: "application/vnd.android.package-archive", upsert: false
+      });
+      if (apkUpload.error) {
+        if (logoPath) await supabase.storage.from("app-logos").remove([logoPath]);
+        button.disabled = false;
+        setStatus("uploadStatus", "APK আপলোড হয়নি। ফাইলের ধরন ও আকার পরীক্ষা করুন।", true);
+        return;
+      }
+      const insertResult = await supabase.from("apps").insert({
+        name: name,
+        category: String(form.get("appCategory") || "অন্যান্য"),
+        version: String(form.get("appVersion") || "").trim() || "1.0",
+        icon: String(form.get("appIcon") || "▣"),
+        description: String(form.get("appDescription") || "").trim(),
+        logo_path: logoPath,
+        apk_path: apkPath,
+        file_size: apkFile.size,
+        is_published: true
+      });
+      button.disabled = false;
+      if (insertResult.error) {
+        await supabase.storage.from("apks").remove([apkPath]);
+        if (logoPath) await supabase.storage.from("app-logos").remove([logoPath]);
+        setStatus("uploadStatus", "অ্যাপের তথ্য সংরক্ষণ হয়নি। ডেটাবেস সেটআপ পরীক্ষা করুন।", true);
+        return;
+      }
+      document.getElementById("uploadForm").reset();
+      document.getElementById("logoPreview").textContent = "M";
+      setStatus("uploadStatus", name + " প্রকাশিত হয়েছে।");
+      await loadDashboard();
+      showToast("নতুন অ্যাপ প্রকাশিত হয়েছে।");
+    });
+    document.getElementById("managedApps").addEventListener("click", async event => {
+      const button = event.target.closest("[data-delete-app]");
+      if (!button || !currentAdmin) return;
+      const app = apps.find(item => item.id === button.dataset.deleteApp);
+      if (!app || !window.confirm(app.name + " এবং এর APK স্থায়ীভাবে মুছবেন?")) return;
+      button.disabled = true;
+      const paths = [app.apk_path, app.logo_path].filter(Boolean);
+      const storageResult = await supabase.storage.from("apks").remove([app.apk_path]);
+      if (storageResult.error) {
+        button.disabled = false;
+        showToast("APK ফাইল সরানো যায়নি।", true);
+        return;
+      }
+      if (app.logo_path) await supabase.storage.from("app-logos").remove([app.logo_path]);
+      const deleteResult = await supabase.from("apps").delete().eq("id", app.id);
+      if (deleteResult.error) {
+        showToast("ফাইল সরানো হয়েছে, কিন্তু অ্যাপের তথ্য মুছতে পারেনি।", true);
+        return;
+      }
+      await loadDashboard();
+      showToast("অ্যাপ মুছে ফেলা হয়েছে।");
+    });
+    document.getElementById("managedReviews").addEventListener("click", async event => {
+      const button = event.target.closest("[data-delete-review]");
+      if (!button || !currentAdmin || !window.confirm("এই মন্তব্যটি স্থায়ীভাবে সরাবেন?")) return;
+      button.disabled = true;
+      const result = await supabase.from("reviews").delete().eq("id", button.dataset.deleteReview);
+      if (result.error) {
+        button.disabled = false;
+        showToast("মন্তব্য সরানো যায়নি।", true);
+        return;
+      }
+      await loadDashboard();
+      showToast("মন্তব্য সরানো হয়েছে।");
+    });
+
+    const session = await supabase.auth.getSession();
+    if (session.data.session?.user?.id === ADMIN_UID) setAdmin(session.data.session.user);
+    supabase.auth.onAuthStateChange((_event, nextSession) => {
+      if (!nextSession?.user) setAdmin(null);
+    });
+  </script>
+</body>
+</html>
