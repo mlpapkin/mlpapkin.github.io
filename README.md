@@ -1,24 +1,30 @@
 # MlpAPK
 
-Public site: https://mlpapkin.github.io/
+প্রকাশ্য ওয়েবসাইট: https://mlpapkin.github.io/
 
-The public home page contains the app carousel, app catalog, downloads, ratings, and reviews. Customer sign-in and registration are at /account.html. The owner-only app and review workspace is at /admin.html.
+## সাইটের পেজ
 
-## One-time Supabase setup
+- `/` — অ্যাপ ব্রাউজ, খোঁজা, রেটিং, রিভিউ ও ডাউনলোড
+- `/account.html` — গ্রাহক রেজিস্ট্রেশন, লগইন, নিজের অ্যাপ জমা ও প্ল্যান দেখা
+- `/admin.html` — নির্দিষ্ট সাইট মালিকের আলাদা অ্যাডমিন লগইন ও কন্ট্রোল প্যানেল
 
-Before using logo uploads and customer ratings, run supabase/upgrade.sql once in the SQL Editor for the existing Supabase project. It adds the optional logo_path column, creates the public app-logos bucket, and creates a reviews table with row-level rules:
+## আপডেট চালু করার ধাপ
 
-- Anyone can read reviews for published apps.
-- A signed-in customer can create, change, or remove only their own review.
-- Only the configured admin account can moderate any review.
-- Only the configured admin account can upload, replace, or remove app logos.
+1. এই ফোল্ডারের ওয়েবসাইট ফাইলগুলো GitHub Pages রিপোজিটরির মূল ফোল্ডারে প্রকাশ করুন।
+2. Supabase Dashboard → SQL Editor-এ আগে `supabase/upgrade.sql`, তারপর `supabase/account-management.sql` একবার করে চালান। দ্বিতীয় SQL-টি প্রোফাইলের ব্যক্তিগত তথ্য, গ্রাহক আপলোড সীমা, অ্যাপ অনুমোদন এবং অডিট লগের নিয়ম যোগ করে।
+3. Supabase Dashboard → Edge Functions-এ `admin-user-action` নামে ফাংশন তৈরি করে `supabase/functions/admin-user-action/index.ts` প্রকাশ করুন। Supabase-এর server-side `SUPABASE_SERVICE_ROLE_KEY` secret ফাংশনের পরিবেশে থাকতে হবে; এই secret কখনো ওয়েবসাইটের JavaScript-এ রাখবেন না।
+4. Supabase Auth → URL Configuration-এ Site URL `https://mlpapkin.github.io` রাখুন এবং Redirect URLs-এ `https://mlpapkin.github.io/account.html?mode=recover` যোগ করুন, যাতে পাসওয়ার্ড রিসেটের ইমেইল সঠিক পেজে ফেরে।
+5. `/account.html` থেকে গ্রাহক রেজিস্টার এবং `/admin.html` থেকে আগের নির্ধারিত অ্যাডমিন অ্যাকাউন্ট দিয়ে লগইন করুন। অ্যাডমিন UID কোডে স্থিরভাবে নির্ধারিত; অন্য কোনো অ্যাকাউন্ট অ্যাডমিন কন্ট্রোল পাবে না।
 
-Customer accounts use Supabase Auth with email and password. If email confirmation is enabled for the project, customers must confirm their address before signing in.
+## অ্যাকাউন্ট ও অ্যাপ নিয়ম
 
-## Admin
+- নতুন গ্রাহক নিজের নাম ও মোবাইল নম্বর বদলাতে পারবেন। ইমেইল বদলানো, অ্যাকাউন্ট স্থগিত/চালু, প্ল্যান ও মাসিক সীমা বদলানো অ্যাডমিনের কন্ট্রোলে থাকবে।
+- ফ্রি গ্রাহক একটি অ্যাপ জমা দিতে পারবেন। অনুমোদনের পরে সেটি ৩০ দিন প্রকাশিত থাকবে; পরে অ্যাডমিন পেইড প্ল্যান ও মেয়াদ নির্ধারণ করবেন।
+- পেইড প্ল্যানের মূল্য ও অনলাইন পেমেন্ট ব্যবস্থা এখনো নির্ধারিত নয়; আপাতত অ্যাডমিন প্যানেল থেকে ম্যানুয়ালি প্ল্যান চালু করতে হবে।
+- গ্রাহকের নতুন অ্যাপ প্রথমে অপেক্ষমাণ থাকবে। অ্যাডমিন নাম, লেখা, বিভাগ, লোগো, APK ও ভার্সন সম্পাদনা করে অনুমোদন, আড়াল, প্রত্যাখ্যান বা মুছতে পারবেন।
+- APK সর্বোচ্চ ৫০ MB; লোগো PNG/JPG/WebP এবং সর্বোচ্চ ২ MB। APK bucket public থাকায় প্রকাশিত ফাইলের সরাসরি URL যার কাছে থাকবে, সে ডাউনলোড করতে পারবে।
+- অ্যাডমিন পাসওয়ার্ড দেখতে বা প্রকাশ করতে পারবেন না। কাস্টমারের ইমেইলে নিরাপদ পাসওয়ার্ড রিসেট লিংক পাঠাতে পারবেন।
 
-Open https://mlpapkin.github.io/admin.html and use the existing administrator account. Only that account can publish or remove APKs and logos. APKs must be under 50 MB; logos can be PNG, JPG, or WebP up to 2 MB.
+## হোস্টিং
 
-## Hosting
-
-GitHub Pages publishes this repository's main branch from its root. The repository is public, so the website source is visible. APK files remain in the public Supabase apks bucket.
+GitHub Pages এই রিপোজিটরির `main` branch-এর মূল ফোল্ডার প্রকাশ করে। সোর্স কোড public; APK ও লোগো Supabase Storage-এ থাকে।

@@ -3,286 +3,662 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f7fb">
+  <meta name="theme-color" content="#101a37">
   <meta name="robots" content="noindex,nofollow">
-  <title>অ্যাডমিন — MlpAPK</title>
+  <title>অ্যাডমিন কন্ট্রোল — MlpAPK</title>
   <link rel="stylesheet" href="/assets/site.css">
+  <style>
+    body.admin-page{background:#f4f6fb;color:#18213b}
+    .admin-header{background:#101a37;color:#f8faff;border:0}
+    .admin-header .brand-caption{color:#aab6d1}
+    .admin-wrap{max-width:1250px;margin:26px auto 70px}
+    .admin-login-card{max-width:470px;margin:60px auto;padding:28px;background:#fff;border:1px solid #e7eaf2;border-radius:22px;box-shadow:0 20px 55px rgba(21,32,68,.1)}
+    .admin-login-card h1{font-size:28px;margin:6px 0}
+    .admin-login-card>p:not(.section-eyebrow){font-size:12px;color:#6d7790;margin-bottom:21px}
+    .admin-toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}
+    .admin-toolbar h1{font-size:clamp(27px,4vw,40px);letter-spacing:-.045em;margin:3px 0}
+    .admin-toolbar p{color:#69748d;font-size:12px;margin:0}
+    .owner-pill{display:flex;align-items:center;gap:8px;padding:8px 11px;background:#fff;border:1px solid #e6e9f1;border-radius:99px;color:#273250;font-size:11px;font-weight:800}
+    .owner-dot{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#8cebd0,#91a8ff);color:#142140;font-weight:950}
+    .admin-nav{display:flex;overflow:auto;gap:5px;padding:5px;margin-bottom:17px;background:#e9edf6;border-radius:14px}
+    .admin-nav button{border:0;border-radius:10px;background:transparent;color:#69748e;padding:10px 14px;font-weight:800;font-size:11px;white-space:nowrap}
+    .admin-nav button.active{background:#fff;color:#3052c7;box-shadow:0 3px 12px rgba(26,42,89,.08)}
+    .admin-page-panel{display:none}
+    .admin-page-panel.active{display:block}
+    .admin-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px;margin:18px 0}
+    .admin-stat{padding:15px;background:#fff;border:1px solid #e7eaf2;border-radius:16px;box-shadow:0 8px 24px rgba(23,36,78,.04)}
+    .admin-stat span{display:block;color:#75809a;font-size:10px;font-weight:750}
+    .admin-stat strong{display:block;color:#18213b;font-size:25px;line-height:1.15;margin-top:10px}
+    .admin-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(270px,.8fr);gap:14px}
+    .admin-card{padding:18px;background:#fff;border:1px solid #e6eaf2;border-radius:18px;box-shadow:0 10px 28px rgba(23,36,78,.045)}
+    .admin-card+.admin-card{margin-top:14px}
+    .admin-card h2{font-size:16px;margin:0 0 4px}
+    .admin-card>p{color:#748099;font-size:11px;margin:0 0 14px}
+    .admin-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+    .admin-card-head p{margin:4px 0 0;color:#748099;font-size:10px}
+    .admin-list{display:grid;gap:9px}
+    .review-item{display:grid;grid-template-columns:49px minmax(0,1fr) auto;gap:11px;padding:12px;border:1px solid #edf0f5;border-radius:14px;background:#fbfcfe}
+    .review-icon{width:47px;height:47px;border-radius:14px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(140deg,#426ce3,#65cdb6);color:white;font-size:20px;font-weight:900}
+    .review-icon img{width:100%;height:100%;object-fit:cover}
+    .review-title{font-size:12px;font-weight:900;color:#202a45}
+    .review-meta{font-size:9px;color:#75809a;margin:3px 0}
+    .review-desc{font-size:10px;color:#5f6982;line-height:1.55;margin:5px 0 8px}
+    .review-actions,.row-actions{display:flex;gap:5px;flex-wrap:wrap}
+    .admin-small-button{border:1px solid #e1e6ef;border-radius:8px;padding:6px 9px;background:white;color:#37435f;font-size:10px;font-weight:800}
+    .admin-small-button:hover{background:#f4f7fc}
+    .admin-small-button.good{color:#13715a;border-color:#c5e8dc;background:#f1fbf7}
+    .admin-small-button.bad{color:#bd4153;border-color:#f3d1d6;background:#fff7f8}
+    .admin-badge{display:inline-flex;padding:3px 8px;border-radius:99px;font-size:9px;font-weight:850}
+    .admin-badge.pending{color:#9b6800;background:#fff5d9}
+    .admin-badge.approved{color:#16765c;background:#e5f8f0}
+    .admin-badge.rejected,.admin-badge.suspended,.admin-badge.expired{color:#b44455;background:#fff0f2}
+    .admin-badge.hidden{color:#59647d;background:#edf0f5}
+    .admin-tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+    .admin-search{min-width:220px;flex:1}
+    .admin-search input,.admin-input,.admin-select,.admin-textarea{width:100%;padding:10px 12px;border:1px solid #dfe4ee;border-radius:10px;background:#fff;color:#202943;font:inherit;font-size:11px;outline:0}
+    .admin-search input:focus,.admin-input:focus,.admin-select:focus,.admin-textarea:focus{border-color:#839af0;box-shadow:0 0 0 3px rgba(87,117,220,.1)}
+    .admin-select{width:auto;min-width:145px}
+    .admin-table-wrap{overflow:auto}
+    .admin-table{width:100%;border-collapse:collapse;min-width:720px;text-align:left}
+    .admin-table th{padding:10px;color:#7d879e;font-size:9px;text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid #e9edf3}
+    .admin-table td{padding:11px 10px;font-size:10px;color:#4e5973;border-bottom:1px solid #eef1f5;vertical-align:middle}
+    .admin-table tr:last-child td{border-bottom:0}
+    .admin-identity strong{display:block;color:#202943;font-size:11px}
+    .admin-identity small{display:block;color:#7a849b;font-size:9px}
+    .quota-meter{min-width:82px;font-size:9px}
+    .quota-track{height:4px;background:#ebeff5;border-radius:9px;margin-top:5px;overflow:hidden}
+    .quota-track i{height:100%;display:block;background:linear-gradient(90deg,#65d0ad,#829bff)}
+    .admin-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .admin-field label{display:block;color:#4b5670;font-size:10px;font-weight:850;margin-bottom:5px}
+    .admin-field.full{grid-column:1/-1}
+    .admin-textarea{min-height:82px;resize:vertical}
+    .admin-empty{padding:22px;border:1px dashed #dce2ec;border-radius:13px;color:#77829a;text-align:center;font-size:11px}
+    .admin-activity{display:grid;gap:0}
+    .admin-activity-row{display:grid;grid-template-columns:35px 1fr auto;gap:9px;align-items:center;padding:11px 0;border-bottom:1px solid #eef1f5}
+    .admin-activity-row:last-child{border-bottom:0}
+    .activity-symbol{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:#3158c7;background:#eef2ff}
+    .admin-activity-row strong{display:block;color:#28334e;font-size:10px}
+    .admin-activity-row small{display:block;color:#8490a7;font-size:9px}
+    .admin-modal-backdrop{position:fixed;inset:0;z-index:30;display:none;place-items:center;padding:16px;background:rgba(11,18,39,.62);backdrop-filter:blur(5px)}
+    .admin-modal-backdrop.open{display:grid}
+    .admin-modal{width:min(100%,650px);max-height:90vh;overflow:auto;padding:21px;border-radius:19px;background:#fff;box-shadow:0 30px 90px rgba(9,17,39,.3)}
+    .admin-modal-head{display:flex;justify-content:space-between;gap:12px;margin-bottom:16px}
+    .admin-modal-head h2{font-size:19px;margin:0 0 4px}
+    .admin-modal-head p{font-size:10px;color:#707b94;margin:0}
+    .admin-modal-actions{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
+    .admin-modal-actions>div{display:flex;gap:7px;flex-wrap:wrap}
+    .admin-modal-note{color:#8a94a9;font-size:9px;margin:9px 0 0}
+    .toast.error{background:#fff0f1;color:#a52e40}
+    @media(max-width:980px){.admin-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.admin-grid{grid-template-columns:1fr}}
+    @media(max-width:650px){.admin-wrap{margin-top:18px}.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-stats .admin-stat:last-child{grid-column:1/-1}.admin-toolbar{align-items:flex-start;flex-direction:column}.admin-form-grid{grid-template-columns:1fr}.admin-field.full{grid-column:auto}.review-item{grid-template-columns:42px minmax(0,1fr)}.review-item>.row-actions{grid-column:2}.review-icon{width:40px;height:40px}}
+  </style>
 </head>
 <body class="admin-page">
-  <header class="site-header shell">
-    <a class="brand" href="/" aria-label="MlpAPK হোম">
-      <span class="brand-mark" aria-hidden="true">M</span>
-      <span><span class="brand-name">MlpAPK</span><span class="brand-caption">Admin workspace</span></span>
-    </a>
+  <header class="site-header shell admin-header">
+    <a class="brand" href="/" aria-label="MlpAPK হোম"><span class="brand-mark">M</span><span><span class="brand-name">MlpAPK</span><span class="brand-caption">OWNER CONTROL CENTER</span></span></a>
     <a class="subtle-link" href="/">পাবলিক সাইট</a>
   </header>
-  <main class="shell admin-layout">
-    <section class="admin-login" id="adminLogin">
-      <div class="admin-panel">
-        <p class="section-eyebrow">সীমিত প্রবেশ</p>
-        <h1>অ্যাডমিন লগইন</h1>
-        <p>অ্যাপ প্রকাশ, লোগো যোগ এবং মন্তব্য পর্যালোচনা শুধু অ্যাডমিন অ্যাকাউন্টে পাওয়া যাবে।</p>
-        <form id="adminLoginForm" class="form-stack">
-          <div class="form-control"><label for="adminEmail">ইমেইল</label><input id="adminEmail" name="email" type="email" required autocomplete="username"></div>
-          <div class="form-control"><label for="adminPassword">পাসওয়ার্ড</label><input id="adminPassword" name="password" type="password" required autocomplete="current-password"></div>
-          <p class="form-status" id="adminLoginStatus" role="status"></p>
-          <button class="button" id="adminLoginButton" type="submit">অ্যাডমিন হিসেবে সাইন ইন</button>
-        </form>
-      </div>
+  <main class="shell">
+    <section class="admin-login-card" id="adminLogin">
+      <p class="section-eyebrow">সীমিত প্রবেশ</p><h1>অ্যাডমিন লগইন</h1>
+      <p>শুধু নির্ধারিত সাইট মালিকের অ্যাকাউন্ট এই কন্ট্রোল প্যানেল খুলতে পারবে। গ্রাহক লগইন করতে <a href="/account.html">গ্রাহক পোর্টাল</a> ব্যবহার করুন।</p>
+      <form id="adminLoginForm" class="form-stack">
+        <div class="form-control"><label for="adminEmail">অ্যাডমিন ইমেইল</label><input id="adminEmail" name="email" type="email" required autocomplete="username"></div>
+        <div class="form-control"><label for="adminPassword">পাসওয়ার্ড</label><input id="adminPassword" name="password" type="password" required autocomplete="current-password"></div>
+        <p class="form-status" id="adminLoginStatus" role="status"></p>
+        <button class="button" id="adminLoginButton" type="submit">অ্যাডমিন হিসেবে লগইন</button>
+      </form>
     </section>
 
-    <section class="admin-dashboard" id="adminDashboard" hidden>
+    <section class="admin-wrap" id="adminDashboard" hidden>
       <div class="admin-toolbar">
-        <div><p class="section-eyebrow">MlpAPK নিয়ন্ত্রণ</p><h1>অ্যাডমিন প্যানেল</h1><p>অ্যাপ, লোগো এবং ব্যবহারকারীর মন্তব্য এখান থেকে পরিচালনা করুন।</p></div>
-        <button class="button button-light" id="adminLogout" type="button">লগআউট</button>
+        <div><p class="section-eyebrow">MlpAPK · মালিকের কন্ট্রোল</p><h1>সব অ্যাকাউন্ট, সব অ্যাপ।</h1><p>গ্রাহক নিয়ন্ত্রণ, অ্যাপ যাচাই ও প্রকাশনা এক জায়গা থেকে।</p></div>
+        <div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap"><span class="owner-pill"><i class="owner-dot">M</i><span id="adminIdentity">অ্যাডমিন</span></span><button class="button button-light" id="adminLogout" type="button">লগআউট</button></div>
       </div>
-      <section class="admin-section">
-        <h2>নতুন অ্যাপ প্রকাশ</h2>
-        <p>APK ৫০ MB-এর কম এবং লোগো PNG, JPG অথবা WebP হতে হবে।</p>
-        <form id="uploadForm">
-          <div class="admin-form-grid">
-            <div class="form-control"><label for="appName">অ্যাপের নাম *</label><input id="appName" name="appName" required maxlength="48"></div>
-            <div class="form-control"><label for="appVersion">ভার্সন</label><input id="appVersion" name="appVersion" maxlength="20" placeholder="1.0"></div>
-            <div class="form-control"><label for="appCategory">ক্যাটাগরি</label>
-              <select id="appCategory" name="appCategory"><option>টুলস</option><option>প্রোডাক্টিভিটি</option><option>শিক্ষা</option><option>অন্যান্য</option></select>
-            </div>
-            <div class="form-control"><label for="appIcon">লোগো না থাকলে দেখানো চিহ্ন</label>
-              <select id="appIcon" name="appIcon"><option value="✦">✦ স্টার</option><option value="⌗">⌗ QR</option><option value="৳">৳ হিসাব</option><option value="▣">▣ টুল</option><option value="📚">📚 শিক্ষা</option><option value="◉">◉ অন্যান্য</option></select>
-            </div>
-            <div class="form-control full-width"><label for="appDescription">অ্যাপের বিবরণ</label><textarea id="appDescription" name="appDescription" maxlength="180" placeholder="অ্যাপটি কী কাজ করে লিখুন"></textarea></div>
-            <div class="form-control"><label for="logoFile">অ্যাপের লোগো</label><input id="logoFile" name="logoFile" type="file" accept="image/png,image/jpeg,image/webp"><span class="form-help">সর্বোচ্চ ২ MB</span></div>
-            <div class="form-control"><label for="apkFile">APK ফাইল *</label><input id="apkFile" name="apkFile" type="file" accept=".apk,application/vnd.android.package-archive" required><span class="form-help">সর্বোচ্চ ৫০ MB</span></div>
-            <div class="preview-row full-width"><span class="preview-logo" id="logoPreview">M</span><span class="form-help">আপলোডের আগে লোগো প্রিভিউ</span></div>
-          </div>
-          <p class="form-status" id="uploadStatus" role="status"></p>
-          <button class="button" id="uploadButton" type="submit">অ্যাপ প্রকাশ করুন</button>
-        </form>
+      <nav class="admin-nav" aria-label="অ্যাডমিন বিভাগ">
+        <button class="active" data-admin-page="overview">সারসংক্ষেপ</button>
+        <button data-admin-page="pending">অ্যাপ যাচাই <span id="pendingNavCount">0</span></button>
+        <button data-admin-page="apps">সব অ্যাপ</button>
+        <button data-admin-page="customers">গ্রাহক অ্যাকাউন্ট</button>
+        <button data-admin-page="reviews">রেটিং ও রিভিউ</button>
+        <button data-admin-page="activity">অ্যাক্টিভিটি লগ</button>
+      </nav>
+
+      <section class="admin-page-panel active" id="panel-overview">
+        <div class="admin-stats">
+          <article class="admin-stat"><span>মোট গ্রাহক</span><strong id="statCustomers">—</strong></article>
+          <article class="admin-stat"><span>সক্রিয় অ্যাকাউন্ট</span><strong id="statActive">—</strong></article>
+          <article class="admin-stat"><span>যাচাই অপেক্ষায়</span><strong id="statPending">—</strong></article>
+          <article class="admin-stat"><span>প্রকাশিত অ্যাপ</span><strong id="statPublished">—</strong></article>
+          <article class="admin-stat"><span>৩০ দিনে মেয়াদ শেষ</span><strong id="statExpiring">—</strong></article>
+        </div>
+        <div class="admin-grid">
+          <section class="admin-card"><div class="admin-card-head"><div><h2>অনুমোদনের অপেক্ষায়</h2><p>নাম, লোগো, বিবরণ ও APK যাচাই করুন।</p></div><button class="admin-small-button" data-admin-page="pending">সব দেখুন →</button></div><div class="admin-list" id="overviewPending"></div></section>
+          <section class="admin-card"><div class="admin-card-head"><div><h2>দ্রুত অ্যাডমিন আপলোড</h2><p>নিজের অ্যাপ সরাসরি প্রকাশ করুন।</p></div></div><button class="button" id="openAdminUpload">＋ নিজের অ্যাপ যোগ করুন</button><p class="admin-modal-note">নিজস্ব অ্যাপ ভার্সনসহ পরে সম্পাদনা ও আপডেট করা যাবে।</p></section>
+        </div>
       </section>
-      <section class="admin-section">
-        <h2>প্রকাশিত অ্যাপ</h2><p>অ্যাপের ফাইল ও তথ্য একসঙ্গে পরিচালনা করুন।</p>
-        <div class="management-list" id="managedApps"></div>
+
+      <section class="admin-page-panel" id="panel-pending">
+        <section class="admin-card"><div class="admin-card-head"><div><h2>গ্রাহকের জমা দেওয়া অ্যাপ</h2><p>আপনি অনুমোদন না করা পর্যন্ত কোনো অ্যাপ পাবলিক সাইটে দেখা যাবে না।</p></div></div><div id="pendingApps" class="admin-list"></div></section>
       </section>
-      <section class="admin-section">
-        <h2>মন্তব্য পর্যালোচনা</h2><p>প্রয়োজনে অনুপযুক্ত রিভিউ সরিয়ে দিন।</p>
-        <div class="management-list" id="managedReviews"></div>
+
+      <section class="admin-page-panel" id="panel-apps">
+        <section class="admin-card">
+          <div class="admin-card-head"><div><h2>সব অ্যাপ</h2><p>গ্রাহক ও নিজের অ্যাপ—এডিট, প্রকাশ, আড়াল বা মুছুন।</p></div><button class="button" id="openAdminUpload2">＋ নিজের অ্যাপ</button></div>
+          <div class="admin-tools"><div class="admin-search"><input id="appSearch" placeholder="অ্যাপ বা গ্রাহকের নাম খুঁজুন"></div><select class="admin-select" id="appStatusFilter"><option value="all">সব অবস্থা</option><option value="pending">যাচাই অপেক্ষায়</option><option value="approved">প্রকাশিত</option><option value="hidden">আড়াল</option><option value="rejected">প্রত্যাখ্যাত</option></select></div>
+          <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>অ্যাপ</th><th>গ্রাহক</th><th>আপলোড</th><th>মেয়াদ</th><th>অবস্থা</th><th>কন্ট্রোল</th></tr></thead><tbody id="allAppRows"></tbody></table></div>
+        </section>
+      </section>
+
+      <section class="admin-page-panel" id="panel-customers">
+        <section class="admin-card">
+          <div class="admin-card-head"><div><h2>গ্রাহক অ্যাকাউন্ট</h2><p>নাম, ইমেইল, মোবাইল, প্ল্যান, সীমা ও আপলোডের হিসাব নিয়ন্ত্রণ করুন।</p></div><button class="admin-small-button" id="exportCustomers">তালিকা ডাউনলোড</button></div>
+          <div class="admin-tools"><div class="admin-search"><input id="customerSearch" placeholder="নাম, Gmail বা মোবাইল খুঁজুন"></div><select class="admin-select" id="customerStatusFilter"><option value="all">সব অ্যাকাউন্ট</option><option value="active">সক্রিয়</option><option value="suspended">স্থগিত</option></select></div>
+          <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>গ্রাহক</th><th>রেজিস্ট্রেশন</th><th>অ্যাপ</th><th>সীমা / প্ল্যান</th><th>অ্যাকাউন্ট</th><th>কন্ট্রোল</th></tr></thead><tbody id="customerRows"></tbody></table></div>
+        </section>
+      </section>
+
+      <section class="admin-page-panel" id="panel-activity">
+        <section class="admin-card"><div class="admin-card-head"><div><h2>অ্যাক্টিভিটি ও অডিট লগ</h2><p>কে কখন অ্যাপ জমা, অনুমোদন, এডিট বা অ্যাকাউন্ট পরিবর্তন করেছে।</p></div></div><div id="activityLog" class="admin-activity"></div></section>
+      </section>
+
+      <section class="admin-page-panel" id="panel-reviews">
+        <section class="admin-card"><div class="admin-card-head"><div><h2>গ্রাহকের রেটিং ও রিভিউ</h2><p>প্রকাশিত অ্যাপের রিভিউ দেখুন; অনুপযুক্ত লেখা সরিয়ে দিন।</p></div></div><div id="adminReviews" class="admin-list"></div></section>
       </section>
     </section>
   </main>
+
+  <div class="admin-modal-backdrop" id="appModal">
+    <div class="admin-modal"><div class="admin-modal-head"><div><h2 id="appModalTitle">অ্যাপ সম্পাদনা</h2><p id="appModalOwner"></p></div><button class="admin-small-button" type="button" data-close-modal="appModal">বন্ধ করুন</button></div>
+      <form id="appEditForm" class="admin-form-grid">
+        <input id="editAppId" type="hidden">
+        <div class="admin-field"><label for="editAppName">অ্যাপের নাম</label><input class="admin-input" id="editAppName" maxlength="48" required></div>
+        <div class="admin-field"><label for="editAppVersion">ভার্সন</label><input class="admin-input" id="editAppVersion" maxlength="20"></div>
+        <div class="admin-field"><label for="editAppCategory">বিভাগ</label><select class="admin-select" id="editAppCategory"><option>টুলস</option><option>প্রোডাক্টিভিটি</option><option>শিক্ষা</option><option>অন্যান্য</option></select></div>
+        <div class="admin-field"><label for="editAppStatus">অবস্থা</label><select class="admin-select" id="editAppStatus"><option value="pending">যাচাই অপেক্ষায়</option><option value="approved">অনুমোদিত / প্রকাশিত</option><option value="hidden">সাময়িক আড়াল</option><option value="rejected">প্রত্যাখ্যাত</option></select></div>
+        <div class="admin-field full"><label for="editAppDescription">বিবরণ / লেখা</label><textarea class="admin-textarea" id="editAppDescription" maxlength="180"></textarea></div>
+        <div class="admin-field"><label for="editAppLogo">ছবি / লোগো বদলান</label><input class="admin-input" id="editAppLogo" type="file" accept="image/png,image/jpeg,image/webp"></div>
+        <div class="admin-field"><label for="editAppApk">নতুন APK / ভার্সন আপলোড</label><input class="admin-input" id="editAppApk" type="file" accept=".apk,application/vnd.android.package-archive"></div>
+        <div class="admin-field"><label for="editExpiry">মেয়াদ বাড়ান (দিন)</label><input class="admin-input" id="editExpiry" type="number" min="1" max="365" placeholder="ফাঁকা রাখলে প্ল্যান অনুযায়ী"></div>
+        <div class="admin-field full"><p class="admin-modal-note">গ্রাহকের আপলোডের মূল তথ্য অডিট লগে থাকে। আপনার অনুমোদনের পরেই অ্যাপ প্রকাশ হবে।</p></div>
+        <div class="admin-field full admin-modal-actions"><button class="admin-small-button bad" type="button" id="deleteAppButton">অ্যাপ মুছুন</button><div><button class="admin-small-button" type="button" data-close-modal="appModal">বাতিল</button><button class="button" type="submit">পরিবর্তন সংরক্ষণ</button></div></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="admin-modal-backdrop" id="customerModal">
+    <div class="admin-modal"><div class="admin-modal-head"><div><h2 id="customerModalTitle">গ্রাহক অ্যাকাউন্ট</h2><p>শুধু সাইট মালিক এই তথ্য পরিবর্তন করতে পারবেন।</p></div><button class="admin-small-button" type="button" data-close-modal="customerModal">বন্ধ করুন</button></div>
+      <form id="customerEditForm" class="admin-form-grid">
+        <input id="editCustomerId" type="hidden">
+        <div class="admin-field"><label for="editCustomerName">নাম</label><input class="admin-input" id="editCustomerName" required maxlength="50"></div>
+        <div class="admin-field"><label for="editCustomerEmail">Gmail / ইমেইল</label><input class="admin-input" id="editCustomerEmail" type="email" required></div>
+        <div class="admin-field"><label for="editCustomerPhone">মোবাইল নম্বর</label><input class="admin-input" id="editCustomerPhone" type="tel" maxlength="24"></div>
+        <div class="admin-field"><label for="editAccountStatus">অ্যাকাউন্ট</label><select class="admin-select" id="editAccountStatus"><option value="active">সক্রিয়</option><option value="suspended">সাময়িক স্থগিত</option></select></div>
+        <div class="admin-field"><label for="editPlanStatus">প্ল্যান</label><select class="admin-select" id="editPlanStatus"><option value="free">ফ্রি</option><option value="paid">পেইড</option></select></div>
+        <div class="admin-field"><label for="editUploadLimit">মাসিক অ্যাপ সীমা</label><input class="admin-input" id="editUploadLimit" type="number" min="0" max="100" required></div>
+        <div class="admin-field full"><label for="editPaidUntil">পেইড প্ল্যানের মেয়াদ শেষ</label><input class="admin-input" id="editPaidUntil" type="date"></div>
+        <div class="admin-field full"><p class="admin-modal-note">পাসওয়ার্ড দেখা বা পড়া যায় না। “রিসেট ইমেইল” চাপলে গ্রাহক নিরাপদে নতুন পাসওয়ার্ড সেট করার লিংক পাবেন। নতুন ইমেইল নিশ্চিত করতে গ্রাহককে ইমেইল লিংকে চাপতে হতে পারে।</p></div>
+        <div class="admin-field full admin-modal-actions"><button class="admin-small-button bad" type="button" id="deleteCustomerButton">অ্যাকাউন্ট ও অ্যাপ মুছুন</button><div><button class="admin-small-button" type="button" id="resetCustomerPassword">রিসেট ইমেইল পাঠান</button><button class="admin-small-button" type="button" data-close-modal="customerModal">বাতিল</button><button class="button" type="submit">গ্রাহক তথ্য সংরক্ষণ</button></div></div>
+      </form>
+    </div>
+  </div>
+  <div class="admin-modal-backdrop" id="adminUploadModal">
+    <div class="admin-modal"><div class="admin-modal-head"><div><h2>নিজের অ্যাপ প্রকাশ</h2><p>আপনার অ্যাপ সরাসরি প্রকাশ হবে। ভার্সন আপডেট করতে পরে এডিট করুন।</p></div><button class="admin-small-button" type="button" data-close-modal="adminUploadModal">বন্ধ করুন</button></div>
+      <form id="adminUploadForm" class="admin-form-grid">
+        <div class="admin-field"><label for="ownerAppName">অ্যাপের নাম</label><input class="admin-input" id="ownerAppName" required maxlength="48"></div>
+        <div class="admin-field"><label for="ownerAppVersion">ভার্সন</label><input class="admin-input" id="ownerAppVersion" maxlength="20" placeholder="1.0"></div>
+        <div class="admin-field"><label for="ownerAppCategory">বিভাগ</label><select class="admin-select" id="ownerAppCategory"><option>টুলস</option><option>প্রোডাক্টিভিটি</option><option>শিক্ষা</option><option>অন্যান্য</option></select></div>
+        <div class="admin-field"><label for="ownerAppLogo">লোগো</label><input class="admin-input" id="ownerAppLogo" type="file" accept="image/png,image/jpeg,image/webp"></div>
+        <div class="admin-field full"><label for="ownerAppDescription">বিবরণ</label><textarea class="admin-textarea" id="ownerAppDescription" maxlength="180"></textarea></div>
+        <div class="admin-field full"><label for="ownerAppApk">APK ফাইল</label><input class="admin-input" id="ownerAppApk" type="file" accept=".apk,application/vnd.android.package-archive" required></div>
+        <div class="admin-field full"><p class="form-status" id="adminUploadStatus" role="status"></p><div style="display:flex;justify-content:end"><button class="button" id="adminUploadButton" type="submit">অ্যাপ প্রকাশ করুন</button></div></div>
+      </form>
+    </div>
+  </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
   <script type="module">
-    import { supabase, ADMIN_UID, escapeHTML, logoURL, fileSize, formatDate } from "/assets/config.js";
+    import { supabase, ADMIN_UID, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, escapeHTML, logoURL, fileSize, formatDate } from "/assets/config.js";
     const loginSection = document.getElementById("adminLogin");
     const dashboard = document.getElementById("adminDashboard");
     const toast = document.getElementById("toast");
+    const edgeUrl = SUPABASE_URL + "/functions/v1/admin-user-action";
     let currentAdmin = null;
     let apps = [];
+    let customers = [];
+    let audit = [];
     let reviews = [];
     let toastTimer = 0;
+    const byId = id => document.getElementById(id);
+    const labels = {pending:"অপেক্ষমান",approved:"প্রকাশিত",hidden:"সাময়িক আড়াল",rejected:"প্রত্যাখ্যাত"};
 
-    function setStatus(id, message, error) {
-      const node = document.getElementById(id);
+    function setStatus(id, message, error = false) {
+      const node = byId(id);
       node.textContent = message;
       node.classList.toggle("error", Boolean(error));
     }
-    function appArt(app) {
-      const fallback = escapeHTML(app.icon || String(app.name || "M").slice(0, 1));
-      const image = app.logo_path ? '<img src="' + escapeHTML(logoURL(app.logo_path)) +
-        '" alt="" onerror="this.hidden=true">' : "";
-      return '<span class="app-art">' + image + '<span class="logo-fallback" ' +
-        (app.logo_path ? "hidden" : "") + ">" + fallback + "</span></span>";
-    }
-    function showToast(message, isError) {
+    function showToast(message, error = false) {
       toast.textContent = message;
-      toast.classList.toggle("error", Boolean(isError));
+      toast.classList.toggle("error", Boolean(error));
       toast.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove("show"), 3600);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 3500);
     }
     function setAdmin(user) {
-      currentAdmin = user && user.id === ADMIN_UID ? user : null;
+      currentAdmin = user?.id === ADMIN_UID ? user : null;
       loginSection.hidden = Boolean(currentAdmin);
       dashboard.hidden = !currentAdmin;
-      if (currentAdmin) loadDashboard();
+      if (currentAdmin) {
+        byId("adminIdentity").textContent = user.email || "সাইট মালিক";
+        loadDashboard();
+      }
+    }
+    async function adminAction(action, payload) {
+      const { data } = await supabase.auth.getSession();
+      const token = data.session?.access_token;
+      if (!token) throw new Error("অ্যাডমিন সেশন শেষ হয়েছে। আবার লগইন করুন।");
+      const response = await fetch(edgeUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_PUBLISHABLE_KEY,
+          "Authorization": "Bearer " + token,
+        },
+        body: JSON.stringify({ action, ...payload }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "অ্যাডমিন অ্যাকশন সম্পন্ন হয়নি।");
+      return result;
+    }
+    function openPage(page) {
+      document.querySelectorAll(".admin-page-panel").forEach(panel => panel.classList.toggle("active", panel.id === "panel-" + page));
+      document.querySelectorAll("[data-admin-page]").forEach(button => button.classList.toggle("active", button.dataset.adminPage === page));
+      if (page === "pending") renderPending();
+      if (page === "apps") renderAllApps();
+      if (page === "customers") renderCustomers();
+      if (page === "reviews") renderReviews();
+      if (page === "activity") renderAudit();
+    }
+    function appArt(app) {
+      if (app.logo_path) return '<span class="review-icon"><img src="' + escapeHTML(logoURL(app.logo_path)) + '" alt=""></span>';
+      return '<span class="review-icon">' + escapeHTML(app.icon || "M") + '</span>';
+    }
+    function ownerName(app) {
+      if (!app.owner_id) return "মালিক · অ্যাডমিন";
+      const profile = customers.find(person => person.id === app.owner_id);
+      return profile?.display_name || profile?.email || "গ্রাহক";
+    }
+    function appButtons(app) {
+      return '<div class="row-actions"><button class="admin-small-button" data-edit-app="' + escapeHTML(app.id) + '">এডিট</button>' +
+        (app.review_status === "pending" ? '<button class="admin-small-button good" data-approve-app="' + escapeHTML(app.id) + '">অনুমোদন</button><button class="admin-small-button bad" data-reject-app="' + escapeHTML(app.id) + '">প্রত্যাখ্যান</button>' : '') +
+        '</div>';
+    }
+    function renderPending() {
+      const list = apps.filter(app => app.review_status === "pending");
+      const html = list.length ? list.map(app =>
+        '<article class="review-item">' + appArt(app) + '<div><div class="review-title">' + escapeHTML(app.name) + ' <span class="admin-badge pending">যাচাই অপেক্ষায়</span></div>' +
+        '<div class="review-meta">' + escapeHTML(ownerName(app)) + ' · ' + escapeHTML(formatDate(app.created_at)) + ' · v' + escapeHTML(app.version || "1.0") + ' · ' + escapeHTML(fileSize(app.file_size)) + '</div>' +
+        '<p class="review-desc">' + escapeHTML(app.description || "কোনো বিবরণ দেওয়া হয়নি।") + '</p>' + appButtons(app) +
+        '</div></article>'
+      ).join("") : '<div class="admin-empty">যাচাইয়ের জন্য কোনো অ্যাপ অপেক্ষা করছে না।</div>';
+      byId("pendingApps").innerHTML = html;
+    }
+    function renderAllApps() {
+      const query = byId("appSearch").value.trim().toLowerCase();
+      const filter = byId("appStatusFilter").value;
+      const list = apps.filter(app => (app.name + " " + ownerName(app)).toLowerCase().includes(query))
+        .filter(app => filter === "all" || app.review_status === filter);
+      byId("allAppRows").innerHTML = list.length ? list.map(app =>
+        '<tr><td><div style="display:flex;align-items:center;gap:8px">' + appArt(app) + '<div class="admin-identity"><strong>' + escapeHTML(app.name) + '</strong><small>' + escapeHTML(app.category || "অন্যান্য") + ' · v' + escapeHTML(app.version || "1.0") + '</small></div></div></td>' +
+        '<td>' + escapeHTML(ownerName(app)) + '</td><td>' + escapeHTML(formatDate(app.created_at)) + '</td><td>' + (app.expires_at ? escapeHTML(formatDate(app.expires_at)) : "স্থায়ী") +
+        '</td><td><span class="admin-badge ' + escapeHTML(app.review_status) + '">' + escapeHTML(labels[app.review_status] || app.review_status) + '</span></td><td>' + appButtons(app) + '</td></tr>'
+      ).join("") : '<tr><td colspan="6"><div class="admin-empty">কোনো অ্যাপ পাওয়া যায়নি।</div></td></tr>';
+    }
+    function renderCustomers() {
+      const query = byId("customerSearch").value.trim().toLowerCase();
+      const filter = byId("customerStatusFilter").value;
+      const list = customers.filter(person => (person.display_name + " " + person.email + " " + (person.phone || "")).toLowerCase().includes(query))
+        .filter(person => filter === "all" || person.account_status === filter);
+      byId("customerRows").innerHTML = list.length ? list.map(person => {
+        const ownApps = apps.filter(app => app.owner_id === person.id);
+        const used = person.plan_status === "paid"
+          ? ownApps.filter(app => new Date(app.created_at) >= new Date(new Date().getFullYear(), new Date().getMonth(), 1) && app.review_status !== "rejected").length
+          : (person.free_app_used_at ? 1 : 0);
+        return '<tr><td><div class="admin-identity"><strong>' + escapeHTML(person.display_name || "নাম নেই") + '</strong><small>' + escapeHTML(person.email) + '<br>' + escapeHTML(person.phone || "মোবাইল নেই") + '</small></div></td>' +
+          '<td>' + escapeHTML(formatDate(person.created_at)) + '</td><td>' + ownApps.length + 'টি</td>' +
+          '<td><div class="quota-meter">' + escapeHTML(person.plan_status === "paid" ? "পেইড" : "ফ্রি") + ' · ' + used + '/' + person.monthly_upload_limit +
+          '<div class="quota-track"><i style="width:' + Math.min(100, person.monthly_upload_limit ? used / person.monthly_upload_limit * 100 : 0) + '%"></i></div></div></td>' +
+          '<td><span class="admin-badge ' + escapeHTML(person.account_status) + '">' + escapeHTML(person.account_status === "active" ? "সক্রিয়" : "স্থগিত") + '</span></td>' +
+          '<td><div class="row-actions"><button class="admin-small-button" data-edit-customer="' + escapeHTML(person.id) + '">অ্যাকাউন্ট নিয়ন্ত্রণ</button><button class="admin-small-button" data-customer-apps="' + escapeHTML(person.id) + '">অ্যাপ দেখুন (' + ownApps.length + ')</button></div></td></tr>';
+      }).join("") : '<tr><td colspan="6"><div class="admin-empty">কোনো গ্রাহক পাওয়া যায়নি।</div></td></tr>';
+    }
+    function renderAudit() {
+      const eventLabels = {
+        "app.submitted": "নতুন অ্যাপ জমা",
+        "app.status_changed": "অ্যাপের অনুমোদন অবস্থা বদলেছে",
+        "app.edited": "অ্যাপের তথ্য সম্পাদনা",
+        "app.deleted": "অ্যাপ মুছে ফেলা হয়েছে",
+        "review.deleted": "গ্রাহকের রিভিউ সরানো হয়েছে",
+        "customer.updated": "গ্রাহক অ্যাকাউন্ট আপডেট",
+        "customer.password_reset_sent": "পাসওয়ার্ড রিসেট ইমেইল পাঠানো",
+        "customer.deleted": "গ্রাহক অ্যাকাউন্ট মুছে ফেলা হয়েছে",
+      };
+      byId("activityLog").innerHTML = audit.length ? audit.map(row => {
+        const actor = row.actor_id === ADMIN_UID ? "অ্যাডমিন" :
+          (customers.find(person => person.id === row.actor_id)?.display_name || "গ্রাহক");
+        const itemName = row.details?.name ? " · " + row.details.name : "";
+        const when = row.created_at ? new Date(row.created_at).toLocaleString("bn-BD", { dateStyle: "medium", timeStyle: "short" }) : "";
+        return '<div class="admin-activity-row"><span class="activity-symbol">◷</span><div><strong>' +
+          escapeHTML(eventLabels[row.event] || row.event) + escapeHTML(itemName) + '</strong><small>' +
+          escapeHTML(actor) + ' · ' + escapeHTML(JSON.stringify(row.details || {})) + '</small></div><span class="review-meta">' + escapeHTML(when) + '</span></div>';
+      }).join("") : '<div class="admin-empty">এখনো কোনো অ্যাক্টিভিটি নেই।</div>';
+    }
+    function renderReviews() {
+      byId("adminReviews").innerHTML = reviews.length ? reviews.map(review => {
+        const app = apps.find(item => item.id === review.app_id);
+        return '<article class="review-item"><span class="review-icon">★</span><div><div class="review-title">' +
+          escapeHTML(review.author_name || "গ্রাহক") + ' · ' + escapeHTML("★".repeat(Number(review.rating || 0))) +
+          '</div><div class="review-meta">' + escapeHTML(app?.name || "অ্যাপ") + ' · ' + escapeHTML(formatDate(review.created_at)) +
+          '</div><p class="review-desc">' + escapeHTML(review.comment || "রেটিং, মন্তব্য নেই") +
+          '</p></div><div class="row-actions"><button class="admin-small-button bad" data-delete-review="' + escapeHTML(review.id) + '">রিভিউ মুছুন</button></div></article>';
+      }).join("") : '<div class="admin-empty">এখনো কোনো রিভিউ নেই।</div>';
     }
     async function loadDashboard() {
-      const appResult = await supabase.from("apps")
-        .select("id,name,category,version,icon,logo_path,apk_path,file_size,created_at")
-        .order("created_at", { ascending: false });
-      if (appResult.error) {
-        showToast("অ্যাপ তালিকা লোড হয়নি। আগে Supabase সেটআপ সম্পন্ন করুন।", true);
+      const [appResult, customerResult, auditResult, reviewResult] = await Promise.all([
+        supabase.from("apps").select("id,name,description,category,version,icon,logo_path,apk_path,file_size,owner_id,review_status,approved_at,expires_at,created_at,is_published").order("created_at", { ascending: false }),
+        supabase.from("profiles").select("id,email,display_name,phone,account_status,plan_status,monthly_upload_limit,trial_ends_at,paid_until,free_app_used_at,created_at").order("created_at", { ascending: false }),
+        supabase.from("admin_audit_log").select("id,actor_id,subject_user_id,app_id,event,details,created_at").order("created_at", { ascending: false }).limit(100),
+        supabase.from("reviews").select("id,app_id,user_id,author_name,rating,comment,created_at").order("created_at", { ascending: false }),
+      ]);
+      if (appResult.error || customerResult.error) {
+        showToast("ডেটাবেস আপডেট চালু হয়নি। আগে account-management.sql চালান।", true);
         return;
       }
       apps = appResult.data || [];
-      document.getElementById("managedApps").innerHTML = apps.length ? apps.map(app =>
-        '<div class="manage-row"><div class="manage-ident">' + appArt(app) + '<div><strong>' +
-        escapeHTML(app.name) + '</strong><small>' + escapeHTML(app.category || "অন্যান্য") + " · " +
-        fileSize(app.file_size) + " · v" + escapeHTML(app.version || "1.0") +
-        '</small></div></div><button class="danger-button" type="button" data-delete-app="' +
-        escapeHTML(app.id) + '">মুছুন</button></div>').join("") :
-        '<div class="empty-state"><h3>এখনো কোনো অ্যাপ নেই</h3><p>উপরের ফর্ম থেকে প্রথম অ্যাপটি প্রকাশ করুন।</p></div>';
-
-      const reviewResult = await supabase.from("reviews")
-        .select("id,app_id,author_name,rating,comment,created_at").order("created_at", { ascending: false }).limit(100);
-      if (reviewResult.error) {
-        document.getElementById("managedReviews").innerHTML =
-          '<div class="empty-state"><p>রিভিউ টেবিল চালু হলে মন্তব্য এখানে দেখা যাবে।</p></div>';
-        return;
-      }
+      customers = (customerResult.data || []).filter(person => person.id !== ADMIN_UID);
+      audit = auditResult.data || [];
       reviews = reviewResult.data || [];
-      const names = new Map(apps.map(app => [app.id, app.name]));
-      document.getElementById("managedReviews").innerHTML = reviews.length ? reviews.map(review =>
-        '<div class="manage-row"><div class="manage-ident"><div><strong>' +
-        escapeHTML(names.get(review.app_id) || "অ্যাপ") + " · " + escapeHTML(review.rating) + " ★" +
-        '</strong><small>' + escapeHTML(review.author_name || "ব্যবহারকারী") + " · " +
-        escapeHTML(formatDate(review.created_at)) + "<br>" + escapeHTML(review.comment || "শুধু রেটিং") +
-        '</small></div></div><button class="danger-button" type="button" data-delete-review="' +
-        escapeHTML(review.id) + '">সরান</button></div>').join("") :
-        '<div class="empty-state"><h3>এখনো কোনো মন্তব্য নেই</h3></div>';
+      const pending = apps.filter(app => app.review_status === "pending").length;
+      const published = apps.filter(app => app.review_status === "approved" && (!app.expires_at || new Date(app.expires_at) > new Date())).length;
+      const expiring = apps.filter(app => app.expires_at && new Date(app.expires_at) > new Date() && new Date(app.expires_at) < new Date(Date.now() + 30 * 86400000)).length;
+      byId("statCustomers").textContent = customers.length.toLocaleString("bn-BD");
+      byId("statActive").textContent = customers.filter(person => person.account_status === "active").length.toLocaleString("bn-BD");
+      byId("statPending").textContent = pending.toLocaleString("bn-BD");
+      byId("statPublished").textContent = published.toLocaleString("bn-BD");
+      byId("statExpiring").textContent = expiring.toLocaleString("bn-BD");
+      byId("pendingNavCount").textContent = pending.toLocaleString("bn-BD");
+      byId("overviewPending").innerHTML = apps.filter(app => app.review_status === "pending").slice(0, 3).map(app =>
+        '<article class="review-item">' + appArt(app) + '<div><div class="review-title">' + escapeHTML(app.name) + '</div><div class="review-meta">' +
+        escapeHTML(ownerName(app)) + ' · ' + escapeHTML(formatDate(app.created_at)) + '</div><p class="review-desc">' +
+        escapeHTML(app.description || "কোনো বিবরণ নেই") + '</p></div><div class="row-actions"><button class="admin-small-button" data-edit-app="' + escapeHTML(app.id) + '">দেখুন</button></div></article>'
+      ).join("") || '<div class="admin-empty">অপেক্ষমান অ্যাপ নেই।</div>';
+      renderPending();
+      renderAllApps();
+      renderCustomers();
+      renderReviews();
+      renderAudit();
     }
+    function openAppEdit(id) {
+      const app = apps.find(item => item.id === id);
+      if (!app) return;
+      byId("editAppId").value = app.id;
+      byId("editAppName").value = app.name || "";
+      byId("editAppVersion").value = app.version || "1.0";
+      byId("editAppCategory").value = app.category || "অন্যান্য";
+      byId("editAppDescription").value = app.description || "";
+      byId("editAppStatus").value = app.review_status || "pending";
+      byId("editExpiry").value = "";
+      byId("appModalOwner").textContent = ownerName(app) + " · জমা " + formatDate(app.created_at);
+      byId("deleteAppButton").dataset.appId = app.id;
+      byId("appModal").classList.add("open");
+    }
+    function openCustomerEdit(id) {
+      const profile = customers.find(item => item.id === id);
+      if (!profile) return;
+      byId("editCustomerId").value = profile.id;
+      byId("editCustomerName").value = profile.display_name || "";
+      byId("editCustomerEmail").value = profile.email || "";
+      byId("editCustomerPhone").value = profile.phone || "";
+      byId("editAccountStatus").value = profile.account_status || "active";
+      byId("editPlanStatus").value = profile.plan_status || "free";
+      byId("editUploadLimit").value = profile.monthly_upload_limit ?? 1;
+      byId("editPaidUntil").value = profile.paid_until ? new Date(profile.paid_until).toISOString().slice(0, 10) : "";
+      byId("customerModalTitle").textContent = (profile.display_name || profile.email) + " · অ্যাকাউন্ট";
+      byId("customerModal").classList.add("open");
+    }
+    async function setAppStatus(id, statusValue) {
+      const app = apps.find(item => item.id === id);
+      if (!app) return;
+      const values = { review_status: statusValue, is_published: statusValue === "approved" };
+      const { error } = await supabase.from("apps").update(values).eq("id", id);
+      if (error) showToast("অ্যাপের অবস্থা বদলানো যায়নি: " + error.message, true);
+      else {
+        showToast(statusValue === "approved" ? "অ্যাপ অনুমোদিত ও প্রকাশিত হয়েছে।" : "অ্যাপের অবস্থা আপডেট হয়েছে।");
+        await loadDashboard();
+      }
+    }
+    async function uploadAdminFile(bucket, file, extension, mimeType) {
+      if (!file) return null;
+      const path = "admin/" + Date.now() + "-" + crypto.randomUUID() + extension;
+      const { error } = await supabase.storage.from(bucket).upload(path, file, { contentType: mimeType, upsert: false });
+      if (error) throw error;
+      return path;
+    }
+    async function removeApp(app) {
+      if (!confirm("“" + app.name + "” এবং এর APK/লোগো স্থায়ীভাবে মুছবেন?")) return;
+      if (app.apk_path) {
+        const { error } = await supabase.storage.from("apks").remove([app.apk_path]);
+        if (error) { showToast("APK সরানো যায়নি।", true); return; }
+      }
+      if (app.logo_path) await supabase.storage.from("app-logos").remove([app.logo_path]);
+      const { error } = await supabase.from("apps").delete().eq("id", app.id);
+      if (error) { showToast("অ্যাপ তথ্য মুছতে পারেনি: " + error.message, true); return; }
+      showToast("অ্যাপ মুছে ফেলা হয়েছে।");
+      await loadDashboard();
+    }
+    document.querySelectorAll("[data-admin-page]").forEach(button =>
+      button.addEventListener("click", () => openPage(button.dataset.adminPage)));
     document.getElementById("adminLoginForm").addEventListener("submit", async event => {
       event.preventDefault();
-      const button = document.getElementById("adminLoginButton");
+      const button = byId("adminLoginButton");
       button.disabled = true;
       setStatus("adminLoginStatus", "সাইন ইন হচ্ছে…");
       const form = new FormData(event.currentTarget);
       const { data, error } = await supabase.auth.signInWithPassword({
-        email: String(form.get("email") || "").trim(), password: String(form.get("password") || "")
+        email: String(form.get("email") || "").trim(),
+        password: String(form.get("password") || ""),
       });
       button.disabled = false;
       if (error || !data.user) {
-        setStatus("adminLoginStatus", error?.message || "ইমেইল বা পাসওয়ার্ড মিলছে না।", true);
+        setStatus("adminLoginStatus", error?.message || "ইমেইল বা পাসওয়ার্ড মেলেনি।", true);
         return;
       }
       if (data.user.id !== ADMIN_UID) {
-        setStatus("adminLoginStatus", "এই অ্যাকাউন্টে অ্যাডমিন অনুমতি নেই।", true);
+        await supabase.auth.signOut();
+        setStatus("adminLoginStatus", "এই অ্যাকাউন্টে অ্যাডমিন অনুমতি নেই। গ্রাহক পোর্টাল ব্যবহার করুন।", true);
         return;
       }
       setStatus("adminLoginStatus", "");
       setAdmin(data.user);
     });
-    document.getElementById("adminLogout").addEventListener("click", async () => {
-      await supabase.auth.signOut();
-      currentAdmin = null;
-      dashboard.hidden = true;
-      loginSection.hidden = false;
+    byId("adminLogout").addEventListener("click", async () => { await supabase.auth.signOut(); setAdmin(null); });
+    byId("openAdminUpload").addEventListener("click", () => byId("adminUploadModal").classList.add("open"));
+    byId("openAdminUpload2").addEventListener("click", () => byId("adminUploadModal").classList.add("open"));
+    document.addEventListener("click", async event => {
+      const close = event.target.closest("[data-close-modal]");
+      if (close) { byId(close.dataset.closeModal).classList.remove("open"); return; }
+      const editApp = event.target.closest("[data-edit-app]");
+      if (editApp) { openAppEdit(editApp.dataset.editApp); return; }
+      const approve = event.target.closest("[data-approve-app]");
+      if (approve) { await setAppStatus(approve.dataset.approveApp, "approved"); return; }
+      const reject = event.target.closest("[data-reject-app]");
+      if (reject) { await setAppStatus(reject.dataset.rejectApp, "rejected"); return; }
+      const editCustomer = event.target.closest("[data-edit-customer]");
+      if (editCustomer) { openCustomerEdit(editCustomer.dataset.editCustomer); return; }
+      const customerApps = event.target.closest("[data-customer-apps]");
+      if (customerApps) {
+        const owner = customerApps.dataset.customerApps;
+        openPage("apps");
+        byId("appSearch").value = customers.find(person => person.id === owner)?.display_name || "";
+        renderAllApps();
+      }
+      const deleteReview = event.target.closest("[data-delete-review]");
+      if (deleteReview) {
+        const review = reviews.find(item => String(item.id) === deleteReview.dataset.deleteReview);
+        if (!review || !confirm("এই রিভিউটি স্থায়ীভাবে মুছবেন?")) return;
+        const { error } = await supabase.from("reviews").delete().eq("id", review.id);
+        if (error) { showToast("রিভিউ মুছতে পারেনি: " + error.message, true); return; }
+        showToast("রিভিউ সরানো হয়েছে।");
+        await loadDashboard();
+      }
     });
-    document.getElementById("logoFile").addEventListener("change", event => {
-      const file = event.target.files?.[0];
-      const preview = document.getElementById("logoPreview");
-      if (!file) { preview.textContent = "M"; return; }
-      preview.innerHTML = '<img alt="লোগো প্রিভিউ" src="' + URL.createObjectURL(file) + '">';
-    });
-    document.getElementById("uploadForm").addEventListener("submit", async event => {
+    byId("appSearch").addEventListener("input", renderAllApps);
+    byId("appStatusFilter").addEventListener("change", renderAllApps);
+    byId("customerSearch").addEventListener("input", renderCustomers);
+    byId("customerStatusFilter").addEventListener("change", renderCustomers);
+    byId("appEditForm").addEventListener("submit", async event => {
       event.preventDefault();
-      if (!currentAdmin) return;
-      const form = new FormData(event.currentTarget);
-      const apkFile = form.get("apkFile");
-      const logoFile = form.get("logoFile");
-      const button = document.getElementById("uploadButton");
-      const name = String(form.get("appName") || "").trim();
-      if (!apkFile || !apkFile.name.toLowerCase().endsWith(".apk") || apkFile.size > 50 * 1024 * 1024) {
-        setStatus("uploadStatus", "APK ফাইলটি .apk হতে হবে এবং ৫০ MB-এর কম হতে হবে।", true);
-        return;
+      const app = apps.find(item => item.id === byId("editAppId").value);
+      if (!app) return;
+      const logo = byId("editAppLogo").files?.[0];
+      const apk = byId("editAppApk").files?.[0];
+      if (logo && (logo.size > 2 * 1024 * 1024 || !["image/png", "image/jpeg", "image/webp"].includes(logo.type))) {
+        showToast("লোগো PNG/JPG/WebP এবং ২ MB-এর কম হতে হবে।", true); return;
       }
-      if (logoFile && logoFile.size > 2 * 1024 * 1024) {
-        setStatus("uploadStatus", "লোগো ফাইলটি ২ MB-এর কম হতে হবে।", true);
-        return;
+      if (apk && (!apk.name.toLowerCase().endsWith(".apk") || apk.size > 50 * 1024 * 1024)) {
+        showToast("APK .apk হতে হবে এবং ৫০ MB-এর কম হতে হবে।", true); return;
       }
-      if (logoFile && !["image/png", "image/jpeg", "image/webp"].includes(logoFile.type)) {
-        setStatus("uploadStatus", "লোগোটি PNG, JPG বা WebP ফরম্যাটে দিন।", true);
-        return;
+      let newLogo = null, newApk = null;
+      try {
+        if (logo) newLogo = await uploadAdminFile("app-logos", logo, "." + logo.name.split(".").pop().toLowerCase(), logo.type);
+        if (apk) newApk = await uploadAdminFile("apks", apk, ".apk", "application/vnd.android.package-archive");
+      } catch (error) {
+        showToast("নতুন ফাইল আপলোড হয়নি: " + error.message, true); return;
       }
-      if (!name) { setStatus("uploadStatus", "অ্যাপের নাম লিখুন।", true); return; }
+      const statusValue = byId("editAppStatus").value;
+      const days = Number(byId("editExpiry").value || 0);
+      const update = {
+        name: byId("editAppName").value.trim(),
+        version: byId("editAppVersion").value.trim() || "1.0",
+        category: byId("editAppCategory").value,
+        description: byId("editAppDescription").value.trim(),
+        review_status: statusValue,
+        is_published: statusValue === "approved",
+      };
+      if (newLogo) update.logo_path = newLogo;
+      if (newApk) { update.apk_path = newApk; update.file_size = apk.size; }
+      if (days > 0) update.expires_at = new Date(Date.now() + days * 86400000).toISOString();
+      const { error } = await supabase.from("apps").update(update).eq("id", app.id);
+      if (error) {
+        if (newLogo) await supabase.storage.from("app-logos").remove([newLogo]);
+        if (newApk) await supabase.storage.from("apks").remove([newApk]);
+        showToast("অ্যাপ আপডেট হয়নি: " + error.message, true); return;
+      }
+      if (newLogo && app.logo_path) await supabase.storage.from("app-logos").remove([app.logo_path]);
+      if (newApk && app.apk_path) await supabase.storage.from("apks").remove([app.apk_path]);
+      byId("appEditForm").reset();
+      byId("appModal").classList.remove("open");
+      showToast("অ্যাপের তথ্য, ছবি বা ভার্সন আপডেট হয়েছে।");
+      await loadDashboard();
+    });
+    byId("deleteAppButton").addEventListener("click", async () => {
+      const app = apps.find(item => item.id === byId("deleteAppButton").dataset.appId);
+      if (app) await removeApp(app);
+      byId("appModal").classList.remove("open");
+    });
+    byId("customerEditForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const id = byId("editCustomerId").value;
+      const button = event.submitter;
       button.disabled = true;
-      setStatus("uploadStatus", "ফাইল আপলোড হচ্ছে…");
+      try {
+        const date = byId("editPaidUntil").value;
+        const result = await adminAction("update_customer", {
+          user_id: id,
+          display_name: byId("editCustomerName").value.trim(),
+          email: byId("editCustomerEmail").value.trim(),
+          phone: byId("editCustomerPhone").value.trim(),
+          account_status: byId("editAccountStatus").value,
+          plan_status: byId("editPlanStatus").value,
+          monthly_upload_limit: Number(byId("editUploadLimit").value),
+          paid_until: date ? new Date(date + "T23:59:59").toISOString() : null,
+        });
+        byId("customerModal").classList.remove("open");
+        showToast(result.message);
+        await loadDashboard();
+      } catch (error) {
+        showToast(error.message, true);
+      } finally { button.disabled = false; }
+    });
+    byId("resetCustomerPassword").addEventListener("click", async () => {
+      try {
+        const result = await adminAction("send_password_reset", { user_id: byId("editCustomerId").value });
+        showToast(result.message);
+      } catch (error) { showToast(error.message, true); }
+    });
+    byId("deleteCustomerButton").addEventListener("click", async () => {
+      const person = customers.find(item => item.id === byId("editCustomerId").value);
+      if (!person || !confirm(person.display_name + " (" + person.email + ") এবং তার অ্যাপ/ফাইল স্থায়ীভাবে মুছবেন? এই কাজ ফিরিয়ে আনা যাবে না।")) return;
+      try {
+        const result = await adminAction("delete_customer", { user_id: person.id });
+        byId("customerModal").classList.remove("open");
+        showToast(result.message);
+        await loadDashboard();
+      } catch (error) { showToast(error.message, true); }
+    });
+    byId("adminUploadForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const name = byId("ownerAppName").value.trim();
+      const apk = byId("ownerAppApk").files?.[0];
+      const logo = byId("ownerAppLogo").files?.[0];
+      const button = byId("adminUploadButton");
+      if (!apk || !apk.name.toLowerCase().endsWith(".apk") || apk.size > 50 * 1024 * 1024) {
+        setStatus("adminUploadStatus", "APK .apk হতে হবে এবং ৫০ MB-এর কম হতে হবে।", true); return;
+      }
+      if (logo && (logo.size > 2 * 1024 * 1024 || !["image/png", "image/jpeg", "image/webp"].includes(logo.type))) {
+        setStatus("adminUploadStatus", "লোগো PNG/JPG/WebP এবং ২ MB-এর কম হতে হবে।", true); return;
+      }
+      button.disabled = true;
+      setStatus("adminUploadStatus", "ফাইল আপলোড হচ্ছে…");
       let logoPath = null;
       let apkPath = null;
-      if (logoFile && logoFile.name) {
-        logoPath = Date.now() + "-" + crypto.randomUUID() + "." + logoFile.name.split(".").pop().toLowerCase();
-        const logoUpload = await supabase.storage.from("app-logos").upload(logoPath, logoFile, {
-          contentType: logoFile.type, upsert: false
+      try {
+        if (logo) logoPath = await uploadAdminFile("app-logos", logo, "." + logo.name.split(".").pop().toLowerCase(), logo.type);
+        apkPath = await uploadAdminFile("apks", apk, ".apk", "application/vnd.android.package-archive");
+        const { error } = await supabase.from("apps").insert({
+          name, category: byId("ownerAppCategory").value,
+          version: byId("ownerAppVersion").value.trim() || "1.0",
+          icon: "✦", description: byId("ownerAppDescription").value.trim(),
+          logo_path: logoPath, apk_path: apkPath, file_size: apk.size,
+          is_published: true, review_status: "approved", owner_id: null,
         });
-        if (logoUpload.error) {
-          button.disabled = false;
-          setStatus("uploadStatus", "লোগো আপলোড হয়নি। Supabase লোগো সেটআপ পরীক্ষা করুন।", true);
-          return;
-        }
-      }
-      apkPath = Date.now() + "-" + crypto.randomUUID() + ".apk";
-      const apkUpload = await supabase.storage.from("apks").upload(apkPath, apkFile, {
-        contentType: "application/vnd.android.package-archive", upsert: false
-      });
-      if (apkUpload.error) {
+        if (error) throw error;
+        byId("adminUploadForm").reset();
+        byId("adminUploadModal").classList.remove("open");
+        showToast(name + " প্রকাশিত হয়েছে।");
+        await loadDashboard();
+      } catch (error) {
+        if (apkPath) await supabase.storage.from("apks").remove([apkPath]);
         if (logoPath) await supabase.storage.from("app-logos").remove([logoPath]);
-        button.disabled = false;
-        setStatus("uploadStatus", "APK আপলোড হয়নি। ফাইলের ধরন ও আকার পরীক্ষা করুন।", true);
-        return;
-      }
-      const insertResult = await supabase.from("apps").insert({
-        name: name,
-        category: String(form.get("appCategory") || "অন্যান্য"),
-        version: String(form.get("appVersion") || "").trim() || "1.0",
-        icon: String(form.get("appIcon") || "▣"),
-        description: String(form.get("appDescription") || "").trim(),
-        logo_path: logoPath,
-        apk_path: apkPath,
-        file_size: apkFile.size,
-        is_published: true
-      });
-      button.disabled = false;
-      if (insertResult.error) {
-        await supabase.storage.from("apks").remove([apkPath]);
-        if (logoPath) await supabase.storage.from("app-logos").remove([logoPath]);
-        setStatus("uploadStatus", "অ্যাপের তথ্য সংরক্ষণ হয়নি। ডেটাবেস সেটআপ পরীক্ষা করুন।", true);
-        return;
-      }
-      document.getElementById("uploadForm").reset();
-      document.getElementById("logoPreview").textContent = "M";
-      setStatus("uploadStatus", name + " প্রকাশিত হয়েছে।");
-      await loadDashboard();
-      showToast("নতুন অ্যাপ প্রকাশিত হয়েছে।");
+        setStatus("adminUploadStatus", error.message || "অ্যাপ প্রকাশ হয়নি।", true);
+      } finally { button.disabled = false; }
     });
-    document.getElementById("managedApps").addEventListener("click", async event => {
-      const button = event.target.closest("[data-delete-app]");
-      if (!button || !currentAdmin) return;
-      const app = apps.find(item => item.id === button.dataset.deleteApp);
-      if (!app || !window.confirm(app.name + " এবং এর APK স্থায়ীভাবে মুছবেন?")) return;
-      button.disabled = true;
-      const paths = [app.apk_path, app.logo_path].filter(Boolean);
-      const storageResult = await supabase.storage.from("apks").remove([app.apk_path]);
-      if (storageResult.error) {
-        button.disabled = false;
-        showToast("APK ফাইল সরানো যায়নি।", true);
-        return;
-      }
-      if (app.logo_path) await supabase.storage.from("app-logos").remove([app.logo_path]);
-      const deleteResult = await supabase.from("apps").delete().eq("id", app.id);
-      if (deleteResult.error) {
-        showToast("ফাইল সরানো হয়েছে, কিন্তু অ্যাপের তথ্য মুছতে পারেনি।", true);
-        return;
-      }
-      await loadDashboard();
-      showToast("অ্যাপ মুছে ফেলা হয়েছে।");
+    byId("exportCustomers").addEventListener("click", () => {
+      const csv = "নাম,Gmail,মোবাইল,প্ল্যান,অবস্থা,সীমা\n" + customers.map(person =>
+        [person.display_name, person.email, person.phone || "", person.plan_status, person.account_status, person.monthly_upload_limit]
+          .map(value => '"' + String(value || "").replace(/^[=+@\-]/, "'$&").replaceAll('"', '""') + '"').join(",")
+      ).join("\n");
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+      link.download = "mlpapk-customers.csv";
+      link.click();
+      URL.revokeObjectURL(link.href);
     });
-    document.getElementById("managedReviews").addEventListener("click", async event => {
-      const button = event.target.closest("[data-delete-review]");
-      if (!button || !currentAdmin || !window.confirm("এই মন্তব্যটি স্থায়ীভাবে সরাবেন?")) return;
-      button.disabled = true;
-      const result = await supabase.from("reviews").delete().eq("id", button.dataset.deleteReview);
-      if (result.error) {
-        button.disabled = false;
-        showToast("মন্তব্য সরানো যায়নি।", true);
-        return;
-      }
-      await loadDashboard();
-      showToast("মন্তব্য সরানো হয়েছে।");
-    });
-
-    const session = await supabase.auth.getSession();
-    if (session.data.session?.user?.id === ADMIN_UID) setAdmin(session.data.session.user);
-    supabase.auth.onAuthStateChange((_event, nextSession) => {
-      if (!nextSession?.user) setAdmin(null);
-    });
+    async function initialize() {
+      const { data } = await supabase.auth.getSession();
+      if (data.session?.user?.id === ADMIN_UID) setAdmin(data.session.user);
+    }
+    initialize();
   </script>
 </body>
 </html>

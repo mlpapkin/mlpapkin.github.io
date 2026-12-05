@@ -4,9 +4,50 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f7fb">
-  <meta name="description" content="MlpAPK account — রেটিং ও মন্তব্যের জন্য সাইন ইন বা রেজিস্ট্রেশন করুন।">
-  <title>অ্যাকাউন্ট — MlpAPK</title>
+  <meta name="description" content="MlpAPK গ্রাহক অ্যাকাউন্ট তৈরি, সাইন ইন এবং অ্যাপ জমা দিন।">
+  <title>অ্যাকাউন্ট সেন্টার — MlpAPK</title>
   <link rel="stylesheet" href="/assets/site.css">
+  <style>
+    .account-center{max-width:1020px;margin:34px auto 70px}
+    .account-intro{text-align:center;margin:0 auto 26px;max-width:670px}
+    .account-intro h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.045em;margin:8px 0}
+    .account-intro p{color:var(--muted,#667085);font-size:14px}
+    .portal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+    .portal-card{display:flex;flex-direction:column;align-items:flex-start;min-height:218px;padding:22px;border:1px solid #e7eaf2;border-radius:22px;background:#fff;box-shadow:0 18px 48px rgba(24,39,75,.08);text-align:left;color:#17213c;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
+    .portal-card:hover{transform:translateY(-3px);box-shadow:0 24px 52px rgba(24,39,75,.12)}
+    .portal-card.admin{background:linear-gradient(145deg,#131d3a,#28335a);border-color:#313c63;color:#f5f7ff}
+    .portal-symbol{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:#edf4ff;color:#335bd3;font-size:22px;margin-bottom:18px}
+    .portal-card.admin .portal-symbol{background:rgba(130,163,255,.16);color:#a9c0ff}
+    .portal-card h2{font-size:18px;margin:0 0 7px}
+    .portal-card p{font-size:12px;color:#6d7790;margin:0 0 17px}
+    .portal-card.admin p{color:#b2bdd8}
+    .portal-card .card-action{margin-top:auto;color:#385bca;font-size:12px;font-weight:850}
+    .portal-card.admin .card-action{color:#9eeed3}
+    .account-note{margin:18px auto 0;max-width:730px;text-align:center;color:#74809a;font-size:11px}
+    .customer-workspace{max-width:960px;margin:22px auto 60px}
+    .workspace-toolbar{display:flex;justify-content:space-between;gap:14px;align-items:center;margin-bottom:17px}
+    .workspace-toolbar h1{font-size:clamp(24px,4vw,34px);margin:0}
+    .plan-banner{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 20px;border:1px solid #d8e9e3;border-radius:18px;background:linear-gradient(110deg,#effbf6,#f1f5ff);margin-bottom:15px}
+    .plan-banner p{margin:3px 0 0;color:#64718b;font-size:12px}
+    .plan-count{font-size:23px;font-weight:900;color:#17765c;white-space:nowrap}
+    .customer-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(250px,.9fr);gap:15px}
+    .account-panel{padding:20px;border:1px solid #e5e9f1;border-radius:18px;background:#fff;box-shadow:0 12px 34px rgba(24,39,75,.06)}
+    .account-panel h2{font-size:17px;margin:0 0 5px}
+    .account-panel>p{color:#6b7590;font-size:11px;margin:0 0 15px}
+    .account-panel .form-control{margin-bottom:12px}
+    .account-panel .form-control label{display:block;margin-bottom:6px;font-size:11px;font-weight:800}
+    .account-panel input,.account-panel select,.account-panel textarea{width:100%}
+    .member-app{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #edf0f5}
+    .member-app:last-child{border-bottom:0}
+    .member-app strong{display:block;font-size:12px}
+    .member-app small{display:block;color:#7c869e;font-size:10px;margin-top:3px}
+    .account-screen{max-width:530px;margin:30px auto 60px}
+    .account-screen .auth-card{box-shadow:0 20px 60px rgba(24,39,75,.1)}
+    .screen-back{display:inline-flex;align-items:center;gap:7px;margin:0 0 16px;color:#52607d;font-size:12px;font-weight:800;background:none;border:0;padding:5px 0}
+    .form-help{font-size:10px;color:#7b849b}
+    .account-footer-actions{display:flex;gap:8px;flex-wrap:wrap}
+    @media(max-width:760px){.portal-grid{grid-template-columns:1fr}.portal-card{min-height:unset}.portal-symbol{margin-bottom:12px}.customer-layout{grid-template-columns:1fr}.account-center{margin-top:22px}.plan-banner{align-items:flex-start;flex-direction:column}.workspace-toolbar{align-items:flex-start;flex-direction:column}}
+  </style>
 </head>
 <body class="auth-page">
   <header class="site-header shell">
@@ -14,96 +55,265 @@
       <span class="brand-mark" aria-hidden="true">M</span>
       <span><span class="brand-name">MlpAPK</span><span class="brand-caption">আপনার Android অ্যাপ লাইব্রেরি</span></span>
     </a>
-    <a class="subtle-link" href="/">অ্যাপগুলোতে ফিরে যান</a>
+    <a class="subtle-link" href="/">হোমে ফিরে যান</a>
   </header>
-  <main class="shell auth-layout">
-    <section class="auth-card" aria-labelledby="accountTitle">
-      <p class="section-eyebrow">MlpAPK সদস্য</p>
-      <h1 id="accountTitle">আপনার অ্যাকাউন্ট</h1>
-      <p>অ্যাপ রেটিং দিতে, মন্তব্য লিখতে বা নিজের রেটিং বদলাতে সাইন ইন করুন।</p>
-      <div class="auth-switch" role="tablist" aria-label="অ্যাকাউন্ট অপশন">
-        <button class="active" type="button" data-mode="login" role="tab" aria-selected="true">সাইন ইন</button>
-        <button type="button" data-mode="register" role="tab" aria-selected="false">নতুন অ্যাকাউন্ট</button>
+
+  <main class="shell">
+    <section id="portalChooser" class="account-center">
+      <div class="account-intro">
+        <p class="section-eyebrow">MlpAPK অ্যাকাউন্ট সেন্টার</p>
+        <h1>আপনি কী করতে চান?</h1>
+        <p>গ্রাহক অ্যাকাউন্ট তৈরি বা সাইন ইন করুন। সাইট মালিকের অ্যাডমিন লগইন আলাদা ও সীমাবদ্ধ।</p>
       </div>
-      <div class="notice">রেজিস্ট্রেশনের জন্য আপনার ইমেইল ও একটি পাসওয়ার্ড ব্যবহার করুন। ইমেইল নিশ্চিত করতে বলা হলে ইনবক্সের নির্দেশনা অনুসরণ করুন।</div>
-      <form id="loginForm" class="form-stack">
-        <div class="form-control"><label for="loginEmail">ইমেইল</label><input id="loginEmail" name="email" type="email" autocomplete="email" required placeholder="name@example.com"></div>
-        <div class="form-control"><label for="loginPassword">পাসওয়ার্ড</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" required minlength="8"></div>
-        <p class="form-status" id="loginStatus" role="status"></p>
-        <button class="button" type="submit" id="loginButton">সাইন ইন করুন</button>
-      </form>
-      <form id="registerForm" class="form-stack" hidden>
-        <div class="form-control"><label for="displayName">আপনার নাম</label><input id="displayName" name="displayName" required maxlength="50" autocomplete="name" placeholder="যে নামে মন্তব্য দেখাবে"></div>
-        <div class="form-control"><label for="registerEmail">ইমেইল</label><input id="registerEmail" name="email" type="email" autocomplete="email" required placeholder="name@example.com"></div>
-        <div class="form-control"><label for="registerPassword">পাসওয়ার্ড</label><input id="registerPassword" name="password" type="password" autocomplete="new-password" required minlength="8" placeholder="কমপক্ষে ৮ অক্ষর"></div>
-        <p class="form-status" id="registerStatus" role="status"></p>
-        <button class="button" type="submit" id="registerButton">অ্যাকাউন্ট তৈরি করুন</button>
-      </form>
-      <div id="signedInPanel" hidden>
-        <div class="notice" id="signedInText"></div>
-        <div class="header-actions">
-          <a class="button" id="returnLink" href="/">সাইটে ফিরে যান</a>
-          <button class="button button-light" id="accountLogout" type="button">লগআউট</button>
+      <div class="portal-grid">
+        <button class="portal-card" type="button" data-open-screen="register">
+          <span class="portal-symbol">＋</span><h2>গ্রাহক অ্যাকাউন্ট রেজিস্টার</h2>
+          <p>নতুন অ্যাকাউন্ট খুলুন, নিজের অ্যাপ জমা দিন এবং যাচাইয়ের অবস্থা দেখুন।</p>
+          <span class="card-action">অ্যাকাউন্ট তৈরি করুন →</span>
+        </button>
+        <button class="portal-card" type="button" data-open-screen="login">
+          <span class="portal-symbol">↗</span><h2>গ্রাহক লগইন</h2>
+          <p>আপনার অ্যাপ, ফ্রি সীমা এবং সাবস্ক্রিপশনের অবস্থা পরিচালনা করুন।</p>
+          <span class="card-action">গ্রাহক হিসেবে সাইন ইন →</span>
+        </button>
+        <a class="portal-card admin" href="/admin.html">
+          <span class="portal-symbol">◈</span><h2>অ্যাডমিন লগইন</h2>
+          <p>শুধু সাইট মালিকের জন্য: গ্রাহক, অ্যাপ যাচাই, সীমা ও প্রকাশনা নিয়ন্ত্রণ।</p>
+          <span class="card-action">নিরাপদ অ্যাডমিন পোর্টাল →</span>
+        </a>
+      </div>
+      <p class="account-note">নতুন গ্রাহকের ফ্রি প্ল্যানে একটি অ্যাপ জমা দেওয়ার সুযোগ থাকে। অ্যাডমিন অনুমোদনের পর অ্যাপটি ৩০ দিন প্রকাশিত থাকবে।</p>
+    </section>
+
+    <section id="authScreen" class="account-screen" hidden>
+      <button class="screen-back" type="button" data-back>← অ্যাকাউন্ট অপশন</button>
+      <div class="auth-card">
+        <p class="section-eyebrow">গ্রাহক পোর্টাল</p>
+        <h1 id="authTitle">গ্রাহক লগইন</h1>
+        <p id="authDescription">আপনার গ্রাহক অ্যাকাউন্টে সাইন ইন করুন। অ্যাডমিন লগইনের জন্য আলাদা পোর্টাল ব্যবহার করুন।</p>
+
+        <form id="customerLoginForm" class="form-stack">
+          <div class="form-control"><label for="loginEmail">ইমেইল</label><input id="loginEmail" name="email" type="email" autocomplete="email" required placeholder="name@example.com"></div>
+          <div class="form-control"><label for="loginPassword">পাসওয়ার্ড</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" required minlength="8"></div>
+          <p class="form-status" id="loginStatus" role="status"></p>
+          <button class="button" id="loginButton" type="submit">গ্রাহক হিসেবে লগইন</button>
+          <button class="subtle-link" id="forgotPassword" type="button">পাসওয়ার্ড ভুলে গেছেন?</button>
+        </form>
+
+        <form id="customerRegisterForm" class="form-stack" hidden>
+          <div class="form-control"><label for="registerName">আপনার নাম</label><input id="registerName" name="display_name" required maxlength="50" autocomplete="name" placeholder="পুরো নাম"></div>
+          <div class="form-control"><label for="registerPhone">মোবাইল নম্বর</label><input id="registerPhone" name="phone" type="tel" maxlength="24" autocomplete="tel" placeholder="+8801XXXXXXXXX"></div>
+          <div class="form-control"><label for="registerEmail">জিমেইল / ইমেইল</label><input id="registerEmail" name="email" type="email" autocomplete="email" required placeholder="name@example.com"></div>
+          <div class="form-control"><label for="registerPassword">পাসওয়ার্ড</label><input id="registerPassword" name="password" type="password" autocomplete="new-password" required minlength="8" placeholder="কমপক্ষে ৮ অক্ষর"></div>
+          <p class="form-status" id="registerStatus" role="status"></p>
+          <button class="button" type="submit" id="registerButton">গ্রাহক অ্যাকাউন্ট রেজিস্টার</button>
+          <p class="form-help">ইমেইল নিশ্চিত করতে বলা হলে ইনবক্সের লিংকে চাপুন।</p>
+        </form>
+
+        <form id="recoveryForm" class="form-stack" hidden>
+          <div class="form-control"><label for="newPassword">নতুন পাসওয়ার্ড</label><input id="newPassword" type="password" required minlength="8" autocomplete="new-password"></div>
+          <div class="form-control"><label for="confirmPassword">আবার লিখুন</label><input id="confirmPassword" type="password" required minlength="8" autocomplete="new-password"></div>
+          <p class="form-status" id="recoveryStatus" role="status"></p>
+          <button class="button" type="submit">নতুন পাসওয়ার্ড সংরক্ষণ</button>
+        </form>
+
+        <div id="authSignedIn" hidden>
+          <div class="notice" id="signedInText"></div>
+          <div class="account-footer-actions">
+            <button class="button" id="openCustomerDashboard" type="button">আমার অ্যাকাউন্ট</button>
+            <button class="button button-light" id="accountLogout" type="button">লগআউট</button>
+          </div>
         </div>
+        <p class="auth-footer" id="authSwitchText">নতুন গ্রাহক? <button class="inline-link" type="button" data-open-screen="register">অ্যাকাউন্ট রেজিস্টার করুন</button></p>
       </div>
-      <div class="auth-footer">আপনার অ্যাকাউন্ট দিয়ে শুধু রেটিং ও মন্তব্য করা যায়। অ্যাপ আপলোড ও ব্যবস্থাপনা আলাদা অ্যাডমিন পেজে সীমাবদ্ধ।</div>
+    </section>
+
+    <section id="customerDashboard" class="customer-workspace" hidden>
+      <div class="workspace-toolbar">
+        <div><p class="section-eyebrow">গ্রাহক ড্যাশবোর্ড</p><h1 id="customerWelcome">আপনার অ্যাকাউন্ট</h1></div>
+        <div class="account-footer-actions"><button class="button button-light" id="editProfileButton" type="button">নাম/মোবাইল বদলান</button><button class="button button-light" id="customerLogout" type="button">লগআউট</button></div>
+      </div>
+      <div class="plan-banner">
+        <div><strong id="planTitle">ফ্রি প্ল্যান</strong><p id="planDescription">একটি অ্যাপ জমা দিন। অ্যাডমিন অনুমোদনের পর এটি ৩০ দিন প্রকাশিত থাকবে।</p></div>
+        <div class="plan-count" id="quotaDisplay">০ / ১</div>
+      </div>
+      <div class="notice" id="customerNotice">আপনার অ্যাপ অ্যাডমিন অনুমোদন না করা পর্যন্ত ওয়েবসাইটে প্রকাশ হবে না। মেয়াদ শেষে অ্যাপ লুকানো হবে; চালু রাখতে পেইড প্ল্যান নিতে হবে।</div>
+      <div class="customer-layout">
+        <section class="account-panel">
+          <h2>অ্যাপ জমা দিন</h2><p>প্রথমে একটি ফ্রি অ্যাপ; নাম, লোগো ও APK যাচাইয়ের জন্য যাবে।</p>
+          <form id="customerUploadForm">
+            <div class="form-control"><label for="customerAppName">অ্যাপের নাম</label><input class="form-control-input" id="customerAppName" required maxlength="48"></div>
+            <div class="form-control"><label for="customerAppVersion">ভার্সন</label><input class="form-control-input" id="customerAppVersion" maxlength="20" placeholder="1.0"></div>
+            <div class="form-control"><label for="customerAppCategory">বিভাগ</label><select class="form-control-input" id="customerAppCategory"><option>টুলস</option><option>প্রোডাক্টিভিটি</option><option>শিক্ষা</option><option>অন্যান্য</option></select></div>
+            <div class="form-control"><label for="customerAppDescription">বিবরণ</label><textarea class="form-control-input" id="customerAppDescription" maxlength="180" placeholder="অ্যাপটি কী কাজ করে"></textarea></div>
+            <div class="form-control"><label for="customerLogo">অ্যাপের লোগো</label><input class="form-control-input" id="customerLogo" type="file" accept="image/png,image/jpeg,image/webp"><span class="form-help">PNG, JPG বা WebP · সর্বোচ্চ ২ MB</span></div>
+            <div class="form-control"><label for="customerApk">APK ফাইল</label><input class="form-control-input" id="customerApk" type="file" accept=".apk,application/vnd.android.package-archive" required><span class="form-help">সর্বোচ্চ ৫০ MB</span></div>
+            <p class="form-status" id="uploadStatus" role="status"></p>
+            <button class="button" id="customerUploadButton" type="submit">যাচাইয়ের জন্য জমা দিন</button>
+          </form>
+          <div class="account-panel" id="profileEditor" hidden style="margin-top:16px">
+            <h2>প্রোফাইল তথ্য</h2>
+            <form id="profileForm"><div class="form-control"><label for="profileName">নাম</label><input class="form-control-input" id="profileName" required maxlength="50"></div><div class="form-control"><label for="profilePhone">মোবাইল</label><input class="form-control-input" id="profilePhone" type="tel" maxlength="24"></div><p class="form-status" id="profileStatus" role="status"></p><button class="button" type="submit">তথ্য সংরক্ষণ</button></form>
+          </div>
+        </section>
+        <section class="account-panel">
+          <h2>আপনার অ্যাপ</h2><p>যাচাই, প্রকাশনা ও মেয়াদ দেখুন।</p>
+          <div id="customerApps"><div class="empty-state">অ্যাপ লোড হচ্ছে…</div></div>
+          <div class="notice" style="margin-top:14px"><strong>পেইড প্ল্যান</strong><br>ফ্রি মেয়াদ শেষে অ্যাপ প্রকাশিত রাখতে পেইড প্ল্যান সক্রিয় করতে হবে। মূল্য ও পেমেন্টের নিয়ম শিগগির যোগ হবে।</div>
+          <button class="button button-light" id="requestUpgrade" type="button" style="margin-top:12px">পেইড প্ল্যান সম্পর্কে জানুন</button>
+        </section>
+      </div>
     </section>
   </main>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module">
-    import { supabase, ADMIN_UID } from "/assets/config.js";
-    const params = new URLSearchParams(location.search);
-    const rawNext = params.get("next") || "/";
-    const nextPath = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/";
-    const loginForm = document.getElementById("loginForm");
-    const registerForm = document.getElementById("registerForm");
-    const switchButtons = document.querySelectorAll("[data-mode]");
 
-    function setMode(mode) {
-      const registering = mode === "register";
-      loginForm.hidden = registering;
-      registerForm.hidden = !registering;
-      switchButtons.forEach(button => {
-        const active = button.dataset.mode === mode;
-        button.classList.toggle("active", active);
-        button.setAttribute("aria-selected", String(active));
-      });
-      document.getElementById("accountTitle").textContent = registering ? "নতুন অ্যাকাউন্ট" : "সাইন ইন করুন";
-    }
-    function status(id, message, error) {
+  <script type="module">
+    import { supabase, ADMIN_UID, escapeHTML, logoURL, apkURL, formatDate } from "/assets/config.js";
+    const chooser = document.getElementById("portalChooser");
+    const authScreen = document.getElementById("authScreen");
+    const dashboard = document.getElementById("customerDashboard");
+    const loginForm = document.getElementById("customerLoginForm");
+    const registerForm = document.getElementById("customerRegisterForm");
+    const recoveryForm = document.getElementById("recoveryForm");
+    let currentUser = null;
+    let currentProfile = null;
+    let toastTimer = 0;
+
+    function status(id, message, error = false) {
       const node = document.getElementById(id);
       node.textContent = message;
       node.classList.toggle("error", Boolean(error));
     }
-    function goNext(user) {
-      location.assign(user?.id === ADMIN_UID ? "/admin.html" : nextPath);
+    function showToast(message, error = false) {
+      const node = document.getElementById("toast");
+      node.textContent = message;
+      node.classList.toggle("error", error);
+      node.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => node.classList.remove("show"), 3500);
     }
-    function showSignedIn(user) {
-      loginForm.hidden = true;
-      registerForm.hidden = true;
-      document.querySelector(".auth-switch").hidden = true;
-      document.querySelector(".notice").hidden = true;
-      const panel = document.getElementById("signedInPanel");
-      panel.hidden = false;
-      document.getElementById("signedInText").textContent =
-        (user.user_metadata?.display_name || user.email || "আপনি") + " হিসেবে সাইন ইন আছেন।";
-      document.getElementById("returnLink").href = nextPath;
+    function showChooser() {
+      chooser.hidden = false;
+      authScreen.hidden = true;
+      dashboard.hidden = true;
+    }
+    function showAuth(mode) {
+      chooser.hidden = true;
+      dashboard.hidden = true;
+      authScreen.hidden = false;
+      document.getElementById("authSignedIn").hidden = true;
+      loginForm.hidden = mode !== "login";
+      registerForm.hidden = mode !== "register";
+      recoveryForm.hidden = mode !== "recover";
+      document.getElementById("authTitle").textContent =
+        mode === "register" ? "গ্রাহক অ্যাকাউন্ট রেজিস্টার" :
+        mode === "recover" ? "নতুন পাসওয়ার্ড দিন" : "গ্রাহক লগইন";
+      document.getElementById("authDescription").textContent =
+        mode === "recover" ? "আপনার অ্যাকাউন্টে নতুন পাসওয়ার্ড সেট করুন।" :
+        "এটি গ্রাহক পোর্টাল। অ্যাডমিন লগইন আলাদা পোর্টালে সীমাবদ্ধ।";
+      document.getElementById("authSwitchText").hidden = mode === "recover";
+    }
+    async function showDashboard(user) {
+      currentUser = user;
+      if (user.id === ADMIN_UID) {
+        location.assign("/admin.html");
+        return;
+      }
+      chooser.hidden = true;
+      authScreen.hidden = true;
+      dashboard.hidden = false;
+      const { data, error } = await supabase.from("profiles")
+        .select("id,email,display_name,phone,account_status,plan_status,monthly_upload_limit,trial_ends_at,paid_until,free_app_used_at")
+        .eq("id", user.id).maybeSingle();
+      if (error || !data) {
+        showToast("অ্যাকাউন্ট তথ্য লোড হয়নি। ডেটাবেস সেটআপ পরীক্ষা করুন।", true);
+        return;
+      }
+      currentProfile = data;
+      document.getElementById("customerWelcome").textContent =
+        (data.display_name || user.email || "গ্রাহক") + " এর অ্যাকাউন্ট";
+      document.getElementById("profileName").value = data.display_name || "";
+      document.getElementById("profilePhone").value = data.phone || "";
+      const used = data.plan_status === "paid"
+        ? await monthlyUploadsUsed(user.id)
+        : (data.free_app_used_at ? 1 : 0);
+      const limit = Number(data.monthly_upload_limit || 1);
+      document.getElementById("quotaDisplay").textContent =
+        new Intl.NumberFormat("bn-BD").format(used) + " / " +
+        new Intl.NumberFormat("bn-BD").format(limit);
+      const freeApp = data.plan_status === "free" && data.free_app_used_at
+        ? (await supabase.from("apps").select("expires_at,review_status")
+            .eq("owner_id", user.id).order("created_at", { ascending: false }).limit(1)).data?.[0]
+        : null;
+      const expiredTrial = Boolean(freeApp?.expires_at && new Date(freeApp.expires_at) <= new Date());
+      const paidExpired = data.plan_status === "paid" &&
+        (!data.paid_until || new Date(data.paid_until) <= new Date());
+      document.getElementById("planTitle").textContent =
+        data.plan_status === "paid" ? paidExpired ? "পেইড মেয়াদ শেষ" : "পেইড প্ল্যান" :
+        expiredTrial ? "ফ্রি মেয়াদ শেষ" : data.free_app_used_at ? "ফ্রি অ্যাপ জমা হয়েছে" : "ফ্রি প্ল্যান";
+      document.getElementById("planDescription").textContent =
+        data.plan_status === "paid"
+          ? paidExpired ? "পেইড প্ল্যানের মেয়াদ শেষ। নবায়নের জন্য অ্যাডমিনের সঙ্গে যোগাযোগ করুন।" : "প্ল্যানের মেয়াদ: " + formatDate(data.paid_until) + " · মাসে " + limit + "টি অ্যাপ"
+          : data.free_app_used_at
+            ? expiredTrial ? "ফ্রি প্রকাশনার মেয়াদ শেষ। পেইড প্ল্যান চালু করতে অ্যাডমিনের সঙ্গে যোগাযোগ করুন।" : "ফ্রি অ্যাপ জমা হয়েছে। অনুমোদনের পর ৩০ দিন প্রকাশিত থাকবে।"
+            : "প্রতি গ্রাহকের জন্য ১টি ফ্রি অ্যাপ · অ্যাডমিন অনুমোদনের পর ৩০ দিন প্রকাশিত।";
+      const blocked = data.account_status !== "active" || expiredTrial || paidExpired ||
+        (data.plan_status === "paid" && used >= limit) ||
+        (data.plan_status === "free" && Boolean(data.free_app_used_at));
+      document.getElementById("customerUploadButton").disabled = blocked;
+      if (data.account_status !== "active") {
+        document.getElementById("customerNotice").textContent =
+          "আপনার অ্যাকাউন্ট সাময়িকভাবে স্থগিত। সহায়তার জন্য অ্যাডমিনের সঙ্গে যোগাযোগ করুন।";
+      } else if (expiredTrial || paidExpired) {
+        document.getElementById("customerNotice").textContent =
+          "আপনার অ্যাপের প্রকাশনা মেয়াদ শেষ। অ্যাপ প্রকাশিত রাখতে পেইড প্ল্যান চালু করতে অ্যাডমিনের সঙ্গে যোগাযোগ করুন।";
+      }
+      await loadCustomerApps(user.id);
+    }
+    async function monthlyUploadsUsed(userId) {
+      const now = new Date();
+      const start = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+      const { count } = await supabase.from("apps").select("id", { count: "exact", head: true })
+        .eq("owner_id", userId).gte("created_at", start).neq("review_status", "rejected");
+      return count || 0;
+    }
+    async function loadCustomerApps(userId) {
+      const { data, error } = await supabase.from("apps")
+        .select("id,name,description,version,category,icon,logo_path,apk_path,file_size,review_status,expires_at,created_at")
+        .eq("owner_id", userId).order("created_at", { ascending: false });
+      if (error) {
+        document.getElementById("customerApps").innerHTML = '<div class="empty-state">অ্যাপ তালিকা লোড হয়নি।</div>';
+        return;
+      }
+      const labels = { pending: "অ্যাডমিন যাচাই করছেন", approved: "প্রকাশিত", rejected: "সংশোধন দরকার", hidden: "সাময়িক আড়াল" };
+      document.getElementById("customerApps").innerHTML = data?.length ? data.map(app =>
+        '<article class="member-app"><div><strong>' + escapeHTML(app.name) + '</strong>' +
+        '<small>' + escapeHTML(labels[app.review_status] || app.review_status) + ' · জমা ' +
+        escapeHTML(formatDate(app.created_at)) + (app.expires_at ? ' · মেয়াদ ' + escapeHTML(formatDate(app.expires_at)) : '') +
+        '</small></div>' + (app.review_status === "approved" && (!app.expires_at || new Date(app.expires_at) > new Date())
+          ? '<a class="button button-light" href="' + escapeHTML(apkURL(app.apk_path, app.name, app.version)) + '">ডাউনলোড</a>'
+          : app.review_status === "approved"
+            ? '<span class="status-chip">মেয়াদ শেষ</span>'
+            : '<span class="status-chip">' + escapeHTML(labels[app.review_status] || "যাচাই") + '</span>') +
+        '</article>').join("") : '<div class="empty-state">এখনো কোনো অ্যাপ জমা দেননি।</div>';
     }
 
-    switchButtons.forEach(button => button.addEventListener("click", () => setMode(button.dataset.mode)));
+    document.querySelectorAll("[data-open-screen]").forEach(button =>
+      button.addEventListener("click", () => showAuth(button.dataset.openScreen)));
+    document.querySelectorAll("[data-back]").forEach(button => button.addEventListener("click", showChooser));
     loginForm.addEventListener("submit", async event => {
       event.preventDefault();
       status("loginStatus", "সাইন ইন হচ্ছে…");
       const form = new FormData(loginForm);
       const { data, error } = await supabase.auth.signInWithPassword({
         email: String(form.get("email") || "").trim(),
-        password: String(form.get("password") || "")
+        password: String(form.get("password") || ""),
       });
       if (error || !data.user) {
-        status("loginStatus", error?.message || "ইমেইল বা পাসওয়ার্ড মিলছে না।", true);
+        status("loginStatus", error?.message || "ইমেইল বা পাসওয়ার্ড মেলেনি।", true);
         return;
       }
-      goNext(data.user);
+      await showDashboard(data.user);
     });
     registerForm.addEventListener("submit", async event => {
       event.preventDefault();
@@ -111,32 +321,160 @@
       button.disabled = true;
       status("registerStatus", "অ্যাকাউন্ট তৈরি হচ্ছে…");
       const form = new FormData(registerForm);
-      const name = String(form.get("displayName") || "").trim();
+      const name = String(form.get("display_name") || "").trim();
       const email = String(form.get("email") || "").trim();
-      const password = String(form.get("password") || "");
+      const phone = String(form.get("phone") || "").trim();
       const { data, error } = await supabase.auth.signUp({
-        email: email,
-        password: password,
-        options: { data: { display_name: name } }
+        email,
+        password: String(form.get("password") || ""),
+        options: { data: { display_name: name, phone } },
       });
       button.disabled = false;
       if (error) {
-        status("registerStatus", error.message || "অ্যাকাউন্ট তৈরি হয়নি। আবার চেষ্টা করুন।", true);
+        status("registerStatus", error.message || "রেজিস্ট্রেশন হয়নি।", true);
         return;
       }
       if (data.session && data.user) {
-        goNext(data.user);
+        await showDashboard(data.user);
+      } else {
+        status("registerStatus", "অ্যাকাউন্ট তৈরি হয়েছে। ইমেইল নিশ্চিত করে গ্রাহক লগইন করুন।");
+      }
+    });
+    recoveryForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const password = document.getElementById("newPassword").value;
+      if (password !== document.getElementById("confirmPassword").value) {
+        status("recoveryStatus", "দুটি পাসওয়ার্ড মিলছে না।", true);
         return;
       }
-      status("registerStatus", "রেজিস্ট্রেশন হয়েছে। ইমেইলে নিশ্চিতকরণ বার্তা এলে সেটি সম্পন্ন করে আবার সাইন ইন করুন।");
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) {
+        status("recoveryStatus", error.message, true);
+        return;
+      }
+      status("recoveryStatus", "নতুন পাসওয়ার্ড সংরক্ষিত হয়েছে। এখন লগইন করুন।");
+      setTimeout(() => showAuth("login"), 900);
     });
-    document.getElementById("accountLogout").addEventListener("click", async () => {
+    document.getElementById("customerUploadForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!currentUser || !currentProfile) return;
+      const name = document.getElementById("customerAppName").value.trim();
+      const apk = document.getElementById("customerApk").files?.[0];
+      const logo = document.getElementById("customerLogo").files?.[0];
+      const button = document.getElementById("customerUploadButton");
+      if (!apk || !apk.name.toLowerCase().endsWith(".apk") || apk.size > 50 * 1024 * 1024) {
+        status("uploadStatus", "APK ফাইল .apk হতে হবে এবং ৫০ MB-এর কম হতে হবে।", true);
+        return;
+      }
+      if (logo && (logo.size > 2 * 1024 * 1024 ||
+          !["image/png", "image/jpeg", "image/webp"].includes(logo.type))) {
+        status("uploadStatus", "লোগো PNG, JPG বা WebP হতে হবে এবং ২ MB-এর কম হতে হবে।", true);
+        return;
+      }
+      button.disabled = true;
+      status("uploadStatus", "ফাইল আপলোড হচ্ছে…");
+      const id = crypto.randomUUID();
+      const apkPath = currentUser.id + "/" + Date.now() + "-" + id + ".apk";
+      let logoPath = null;
+      if (logo) {
+        logoPath = currentUser.id + "/" + Date.now() + "-" + crypto.randomUUID() + "." +
+          logo.name.split(".").pop().toLowerCase();
+        const logoResult = await supabase.storage.from("app-logos").upload(logoPath, logo, {
+          contentType: logo.type, upsert: false,
+        });
+        if (logoResult.error) {
+          button.disabled = false;
+          status("uploadStatus", "লোগো আপলোড হয়নি।", true);
+          return;
+        }
+      }
+      const apkResult = await supabase.storage.from("apks").upload(apkPath, apk, {
+        contentType: "application/vnd.android.package-archive", upsert: false,
+      });
+      if (apkResult.error) {
+        if (logoPath) await supabase.storage.from("app-logos").remove([logoPath]);
+        button.disabled = false;
+        status("uploadStatus", "APK আপলোড হয়নি।", true);
+        return;
+      }
+      const { error } = await supabase.from("apps").insert({
+        name,
+        description: document.getElementById("customerAppDescription").value.trim(),
+        category: document.getElementById("customerAppCategory").value,
+        version: document.getElementById("customerAppVersion").value.trim() || "1.0",
+        icon: "✦",
+        logo_path: logoPath,
+        apk_path: apkPath,
+        file_size: apk.size,
+        owner_id: currentUser.id,
+        is_published: false,
+        review_status: "pending",
+      });
+      if (error) {
+        await supabase.storage.from("apks").remove([apkPath]);
+        if (logoPath) await supabase.storage.from("app-logos").remove([logoPath]);
+        button.disabled = false;
+        status("uploadStatus", error.message || "অ্যাপ জমা হয়নি। সীমা ও প্ল্যান পরীক্ষা করুন।", true);
+        return;
+      }
+      document.getElementById("customerUploadForm").reset();
+      status("uploadStatus", "অ্যাপটি অ্যাডমিন যাচাইয়ের জন্য জমা হয়েছে।");
+      await showDashboard(currentUser);
+      showToast("অ্যাপ জমা হয়েছে; অনুমোদনের আগে এটি প্রকাশিত হবে না।");
+    });
+    document.getElementById("profileForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const display_name = document.getElementById("profileName").value.trim();
+      const phone = document.getElementById("profilePhone").value.trim() || null;
+      const { error } = await supabase.from("profiles").update({ display_name, phone })
+        .eq("id", currentUser.id);
+      if (error) status("profileStatus", error.message, true);
+      else {
+        status("profileStatus", "নাম ও মোবাইল নম্বর আপডেট হয়েছে।");
+        currentProfile.display_name = display_name;
+        currentProfile.phone = phone;
+        document.getElementById("customerWelcome").textContent = display_name + " এর অ্যাকাউন্ট";
+      }
+    });
+    document.getElementById("editProfileButton").addEventListener("click", () => {
+      const editor = document.getElementById("profileEditor");
+      editor.hidden = !editor.hidden;
+    });
+    document.getElementById("requestUpgrade").addEventListener("click", () =>
+      showToast("পেইড প্ল্যানের মূল্য ও পেমেন্ট পদ্ধতি এখনো সেট করা হয়নি।"));
+    async function logout() {
       await supabase.auth.signOut();
-      location.reload();
+      currentUser = null;
+      currentProfile = null;
+      showChooser();
+    }
+    document.getElementById("customerLogout").addEventListener("click", logout);
+    document.getElementById("accountLogout").addEventListener("click", logout);
+    document.getElementById("openCustomerDashboard").addEventListener("click", () =>
+      currentUser && showDashboard(currentUser));
+    document.getElementById("forgotPassword").addEventListener("click", async () => {
+      const emailInput = document.getElementById("loginEmail");
+      const email = emailInput.value.trim();
+      if (!email || !emailInput.checkValidity()) {
+        status("loginStatus", "আগে আপনার সঠিক ইমেইল ঠিকানাটি লিখুন।", true);
+        emailInput.focus();
+        return;
+      }
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: location.origin + "/account.html?mode=recover",
+      });
+      if (error) status("loginStatus", error.message, true);
+      else status("loginStatus", "পাসওয়ার্ড রিসেটের লিংক ইমেইলে পাঠানো হয়েছে।");
     });
 
-    const { data } = await supabase.auth.getSession();
-    if (data.session?.user) showSignedIn(data.session.user);
+    const params = new URLSearchParams(location.search);
+    if (params.get("mode") === "recover" || location.hash.includes("type=recovery")) {
+      showAuth("recover");
+    } else {
+      const { data } = await supabase.auth.getSession();
+      if (data.session?.user) await showDashboard(data.session.user);
+      else showChooser();
+    }
   </script>
 </body>
 </html>
