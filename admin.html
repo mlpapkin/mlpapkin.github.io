@@ -88,8 +88,13 @@
     .admin-modal-actions{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
     .admin-modal-actions>div{display:flex;gap:7px;flex-wrap:wrap}
     .admin-modal-note{color:#8a94a9;font-size:9px;margin:9px 0 0}
+    .admin-current-files{display:flex;gap:8px;flex-wrap:wrap;padding:10px 12px;border:1px solid #e6eaf2;border-radius:11px;background:#f8faff}
+    .admin-current-files a{color:#3158c7;font-size:10px;font-weight:850;text-decoration:none}
+    .admin-current-files a:hover{text-decoration:underline}
+    .admin-current-files span{color:#707b94;font-size:10px}
     .toast.error{background:#fff0f1;color:#a52e40}
     @media(max-width:980px){.admin-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.admin-grid{grid-template-columns:1fr}}
+    @media(max-width:760px){.admin-table-wrap{overflow:visible}.admin-table{display:block;min-width:0;width:100%}.admin-table thead{display:none}.admin-table tbody{display:grid;gap:9px}.admin-table tbody tr{display:block;padding:9px 12px;border:1px solid #e8edf5;border-radius:13px;background:#fff}.admin-table tbody td{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px solid #eef1f5;overflow-wrap:anywhere}.admin-table tbody td:last-child{border-bottom:0;padding-top:9px}.admin-table tbody td[data-label]::before{content:attr(data-label);color:#7d879e;font-size:9px;font-weight:850}.admin-table .row-actions{gap:7px}.admin-table .admin-small-button{min-height:34px;padding:8px 10px;font-size:10px}}
     @media(max-width:650px){.admin-wrap{margin-top:18px}.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-stats .admin-stat:last-child{grid-column:1/-1}.admin-toolbar{align-items:flex-start;flex-direction:column}.admin-form-grid{grid-template-columns:1fr}.admin-field.full{grid-column:auto}.review-item{grid-template-columns:42px minmax(0,1fr)}.review-item>.row-actions{grid-column:2}.review-icon{width:40px;height:40px}}
   </style>
 </head>
@@ -177,11 +182,12 @@
         <div class="admin-field"><label for="editAppCategory">বিভাগ</label><select class="admin-select" id="editAppCategory"><option>টুলস</option><option>প্রোডাক্টিভিটি</option><option>শিক্ষা</option><option>অন্যান্য</option></select></div>
         <div class="admin-field"><label for="editAppStatus">অবস্থা</label><select class="admin-select" id="editAppStatus"><option value="pending">যাচাই অপেক্ষায়</option><option value="approved">অনুমোদিত / প্রকাশিত</option><option value="hidden">সাময়িক আড়াল</option><option value="rejected">প্রত্যাখ্যাত</option></select></div>
         <div class="admin-field full"><label for="editAppDescription">বিবরণ / লেখা</label><textarea class="admin-textarea" id="editAppDescription" maxlength="180"></textarea></div>
-        <div class="admin-field"><label for="editAppLogo">ছবি / লোগো বদলান</label><input class="admin-input" id="editAppLogo" type="file" accept="image/png,image/jpeg,image/webp"></div>
-        <div class="admin-field"><label for="editAppApk">নতুন APK / ভার্সন আপলোড</label><input class="admin-input" id="editAppApk" type="file" accept=".apk,application/vnd.android.package-archive"></div>
+        <div class="admin-field full"><label>বর্তমান ফাইল</label><div class="admin-current-files" id="currentAppFiles"><span>ফাইলের তথ্য লোড হচ্ছে…</span></div></div>
+        <div class="admin-field"><label for="editAppLogo">নতুন ছবি / লোগো বেছে নিন</label><input class="admin-input" id="editAppLogo" type="file" accept="image/png,image/jpeg,image/webp"></div>
+        <div class="admin-field"><label for="editAppApk">নতুন APK ফাইল বেছে নিন</label><input class="admin-input" id="editAppApk" type="file" accept=".apk,application/vnd.android.package-archive"></div>
         <div class="admin-field"><label for="editExpiry">মেয়াদ বাড়ান (দিন)</label><input class="admin-input" id="editExpiry" type="number" min="1" max="365" placeholder="ফাঁকা রাখলে প্ল্যান অনুযায়ী"></div>
-        <div class="admin-field full"><p class="admin-modal-note">গ্রাহকের আপলোডের মূল তথ্য অডিট লগে থাকে। আপনার অনুমোদনের পরেই অ্যাপ প্রকাশ হবে।</p></div>
-        <div class="admin-field full admin-modal-actions"><button class="admin-small-button bad" type="button" id="deleteAppButton">অ্যাপ মুছুন</button><div><button class="admin-small-button" type="button" data-close-modal="appModal">বাতিল</button><button class="button" type="submit">পরিবর্তন সংরক্ষণ</button></div></div>
+        <div class="admin-field full"><p class="admin-modal-note">APK বদলাতে নতুন .apk ফাইল বেছে নিন। ফাঁকা রাখলে বর্তমান ফাইল থাকবে। সংরক্ষণ করলে গ্রাহকের অ্যাপ পরিবর্তন অডিট লগে জমা হবে।</p></div>
+        <div class="admin-field full admin-modal-actions"><button class="admin-small-button bad" type="button" id="deleteAppButton">অ্যাপ মুছুন</button><div><button class="admin-small-button" type="button" data-close-modal="appModal">বাতিল</button><button class="button" id="saveAppChanges" type="submit">পরিবর্তন সংরক্ষণ</button></div></div>
       </form>
     </div>
   </div>
@@ -197,7 +203,9 @@
         <div class="admin-field"><label for="editPlanStatus">প্ল্যান</label><select class="admin-select" id="editPlanStatus"><option value="free">ফ্রি</option><option value="paid">পেইড</option></select></div>
         <div class="admin-field"><label for="editUploadLimit">মাসিক অ্যাপ সীমা</label><input class="admin-input" id="editUploadLimit" type="number" min="0" max="100" required></div>
         <div class="admin-field full"><label for="editPaidUntil">পেইড প্ল্যানের মেয়াদ শেষ</label><input class="admin-input" id="editPaidUntil" type="date"></div>
-        <div class="admin-field full"><p class="admin-modal-note">পাসওয়ার্ড দেখা বা পড়া যায় না। “রিসেট ইমেইল” চাপলে গ্রাহক নিরাপদে নতুন পাসওয়ার্ড সেট করার লিংক পাবেন। নতুন ইমেইল নিশ্চিত করতে গ্রাহককে ইমেইল লিংকে চাপতে হতে পারে।</p></div>
+        <div class="admin-field"><label for="editCustomerPassword">নতুন পাসওয়ার্ড সেট করুন</label><input class="admin-input" id="editCustomerPassword" type="password" minlength="6" maxlength="64" pattern="[A-Za-z0-9]{6,64}" autocomplete="new-password" placeholder="৬–৬৪টি অক্ষর বা সংখ্যা"></div>
+        <div class="admin-field"><label>&nbsp;</label><button class="admin-small-button" type="button" id="setCustomerPassword">গ্রাহকের পাসওয়ার্ড বদলান</button></div>
+        <div class="admin-field full"><p class="admin-modal-note">নতুন পাসওয়ার্ড গ্রাহককে নিরাপদভাবে জানিয়ে দিন। পাসওয়ার্ড দেখা বা লগে রাখা হবে না। ইমেইল রিসেটের জন্য কাস্টম SMTP দরকার হতে পারে।</p></div>
         <div class="admin-field full admin-modal-actions"><button class="admin-small-button bad" type="button" id="deleteCustomerButton">অ্যাকাউন্ট ও অ্যাপ মুছুন</button><div><button class="admin-small-button" type="button" id="resetCustomerPassword">রিসেট ইমেইল পাঠান</button><button class="admin-small-button" type="button" data-close-modal="customerModal">বাতিল</button><button class="button" type="submit">গ্রাহক তথ্য সংরক্ষণ</button></div></div>
       </form>
     </div>
@@ -218,7 +226,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script type="module">
-    import { supabase, ADMIN_UID, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, escapeHTML, logoURL, fileSize, formatDate } from "/assets/config.js";
+    import { supabase, ADMIN_UID, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, escapeHTML, logoURL, apkURL, fileSize, formatDate } from "/assets/config.js";
     const loginSection = document.getElementById("adminLogin");
     const dashboard = document.getElementById("adminDashboard");
     const toast = document.getElementById("toast");
@@ -228,9 +236,11 @@
     let customers = [];
     let audit = [];
     let reviews = [];
+    let selectedOwnerFilter = null;
     let toastTimer = 0;
     const byId = id => document.getElementById(id);
     const labels = {pending:"অপেক্ষমান",approved:"প্রকাশিত",hidden:"সাময়িক আড়াল",rejected:"প্রত্যাখ্যাত"};
+    const appStatus = app => app.review_status || (app.is_published ? "approved" : "pending");
 
     function setStatus(id, message, error = false) {
       const node = byId(id);
@@ -306,12 +316,13 @@
     function renderAllApps() {
       const query = byId("appSearch").value.trim().toLowerCase();
       const filter = byId("appStatusFilter").value;
-      const list = apps.filter(app => (app.name + " " + ownerName(app)).toLowerCase().includes(query))
-        .filter(app => filter === "all" || app.review_status === filter);
+      const list = apps.filter(app => !selectedOwnerFilter || app.owner_id === selectedOwnerFilter)
+        .filter(app => (app.name + " " + ownerName(app)).toLowerCase().includes(query))
+        .filter(app => filter === "all" || appStatus(app) === filter);
       byId("allAppRows").innerHTML = list.length ? list.map(app =>
-        '<tr><td><div style="display:flex;align-items:center;gap:8px">' + appArt(app) + '<div class="admin-identity"><strong>' + escapeHTML(app.name) + '</strong><small>' + escapeHTML(app.category || "অন্যান্য") + ' · v' + escapeHTML(app.version || "1.0") + '</small></div></div></td>' +
-        '<td>' + escapeHTML(ownerName(app)) + '</td><td>' + escapeHTML(formatDate(app.created_at)) + '</td><td>' + (app.expires_at ? escapeHTML(formatDate(app.expires_at)) : "স্থায়ী") +
-        '</td><td><span class="admin-badge ' + escapeHTML(app.review_status) + '">' + escapeHTML(labels[app.review_status] || app.review_status) + '</span></td><td>' + appButtons(app) + '</td></tr>'
+        '<tr><td data-label="অ্যাপ"><div style="display:flex;align-items:center;gap:8px">' + appArt(app) + '<div class="admin-identity"><strong>' + escapeHTML(app.name) + '</strong><small>' + escapeHTML(app.category || "অন্যান্য") + ' · v' + escapeHTML(app.version || "1.0") + '</small></div></div></td>' +
+        '<td data-label="গ্রাহক">' + escapeHTML(ownerName(app)) + '</td><td data-label="আপলোড">' + escapeHTML(formatDate(app.created_at)) + '</td><td data-label="মেয়াদ">' + (app.expires_at ? escapeHTML(formatDate(app.expires_at)) : "স্থায়ী") +
+        '</td><td data-label="অবস্থা"><span class="admin-badge ' + escapeHTML(appStatus(app)) + '">' + escapeHTML(labels[appStatus(app)] || appStatus(app)) + '</span></td><td data-label="কন্ট্রোল">' + appButtons(app) + '</td></tr>'
       ).join("") : '<tr><td colspan="6"><div class="admin-empty">কোনো অ্যাপ পাওয়া যায়নি।</div></td></tr>';
     }
     function renderCustomers() {
@@ -324,12 +335,12 @@
         const used = person.plan_status === "paid"
           ? ownApps.filter(app => new Date(app.created_at) >= new Date(new Date().getFullYear(), new Date().getMonth(), 1) && app.review_status !== "rejected").length
           : (person.free_app_used_at ? 1 : 0);
-        return '<tr><td><div class="admin-identity"><strong>' + escapeHTML(person.display_name || "নাম নেই") + '</strong><small>' + escapeHTML(person.email) + '<br>' + escapeHTML(person.phone || "মোবাইল নেই") + '</small></div></td>' +
-          '<td>' + escapeHTML(formatDate(person.created_at)) + '</td><td>' + ownApps.length + 'টি</td>' +
-          '<td><div class="quota-meter">' + escapeHTML(person.plan_status === "paid" ? "পেইড" : "ফ্রি") + ' · ' + used + '/' + person.monthly_upload_limit +
+        return '<tr><td data-label="গ্রাহক"><div class="admin-identity"><strong>' + escapeHTML(person.display_name || "নাম নেই") + '</strong><small>' + escapeHTML(person.email) + '<br>' + escapeHTML(person.phone || "মোবাইল নেই") + '</small></div></td>' +
+          '<td data-label="রেজিস্ট্রেশন">' + escapeHTML(formatDate(person.created_at)) + '</td><td data-label="অ্যাপ">' + ownApps.length + 'টি</td>' +
+          '<td data-label="সীমা / প্ল্যান"><div class="quota-meter">' + escapeHTML(person.plan_status === "paid" ? "পেইড" : "ফ্রি") + ' · ' + used + '/' + person.monthly_upload_limit +
           '<div class="quota-track"><i style="width:' + Math.min(100, person.monthly_upload_limit ? used / person.monthly_upload_limit * 100 : 0) + '%"></i></div></div></td>' +
-          '<td><span class="admin-badge ' + escapeHTML(person.account_status) + '">' + escapeHTML(person.account_status === "active" ? "সক্রিয়" : "স্থগিত") + '</span></td>' +
-          '<td><div class="row-actions"><button class="admin-small-button" data-edit-customer="' + escapeHTML(person.id) + '">অ্যাকাউন্ট নিয়ন্ত্রণ</button><button class="admin-small-button" data-customer-apps="' + escapeHTML(person.id) + '">অ্যাপ দেখুন (' + ownApps.length + ')</button></div></td></tr>';
+          '<td data-label="অ্যাকাউন্ট"><span class="admin-badge ' + escapeHTML(person.account_status) + '">' + escapeHTML(person.account_status === "active" ? "সক্রিয়" : "স্থগিত") + '</span></td>' +
+          '<td data-label="কন্ট্রোল"><div class="row-actions"><button class="admin-small-button" data-edit-customer="' + escapeHTML(person.id) + '">অ্যাকাউন্ট নিয়ন্ত্রণ</button><button class="admin-small-button" data-customer-apps="' + escapeHTML(person.id) + '">অ্যাপ দেখুন (' + ownApps.length + ')</button></div></td></tr>';
       }).join("") : '<tr><td colspan="6"><div class="admin-empty">কোনো গ্রাহক পাওয়া যায়নি।</div></td></tr>';
     }
     function renderAudit() {
@@ -341,6 +352,7 @@
         "review.deleted": "গ্রাহকের রিভিউ সরানো হয়েছে",
         "customer.updated": "গ্রাহক অ্যাকাউন্ট আপডেট",
         "customer.password_reset_sent": "পাসওয়ার্ড রিসেট ইমেইল পাঠানো",
+        "customer.password_set": "অ্যাডমিন গ্রাহকের পাসওয়ার্ড বদলেছেন",
         "customer.deleted": "গ্রাহক অ্যাকাউন্ট মুছে ফেলা হয়েছে",
       };
       byId("activityLog").innerHTML = audit.length ? audit.map(row => {
@@ -401,15 +413,20 @@
     function openAppEdit(id) {
       const app = apps.find(item => item.id === id);
       if (!app) return;
+      byId("appModalOwner").textContent = ownerName(app) + " · জমা " + formatDate(app.created_at);
+      const files = [];
+      if (app.apk_path) files.push('<a href="' + escapeHTML(apkURL(app.apk_path, app.name, app.version)) + '" target="_blank" rel="noopener">বর্তমান APK ডাউনলোড / দেখুন</a>');
+      if (app.logo_path) files.push('<a href="' + escapeHTML(logoURL(app.logo_path)) + '" target="_blank" rel="noopener"><img src="' + escapeHTML(logoURL(app.logo_path)) + '" alt="" style="width:24px;height:24px;object-fit:cover;border-radius:6px;vertical-align:middle"> বর্তমান লোগো দেখুন</a>');
+      byId("currentAppFiles").innerHTML = files.join("") || "<span>এই অ্যাপের বর্তমান ফাইলের ঠিকানা পাওয়া যায়নি। নতুন ফাইল বেছে নিয়ে যোগ করুন।</span>";
+      byId("deleteAppButton").dataset.appId = app.id;
+      byId("appEditForm").reset();
       byId("editAppId").value = app.id;
       byId("editAppName").value = app.name || "";
       byId("editAppVersion").value = app.version || "1.0";
       byId("editAppCategory").value = app.category || "অন্যান্য";
       byId("editAppDescription").value = app.description || "";
-      byId("editAppStatus").value = app.review_status || "pending";
+      byId("editAppStatus").value = appStatus(app);
       byId("editExpiry").value = "";
-      byId("appModalOwner").textContent = ownerName(app) + " · জমা " + formatDate(app.created_at);
-      byId("deleteAppButton").dataset.appId = app.id;
       byId("appModal").classList.add("open");
     }
     function openCustomerEdit(id) {
@@ -446,14 +463,15 @@
     }
     async function removeApp(app) {
       if (!confirm("“" + app.name + "” এবং এর APK/লোগো স্থায়ীভাবে মুছবেন?")) return;
-      if (app.apk_path) {
-        const { error } = await supabase.storage.from("apks").remove([app.apk_path]);
-        if (error) { showToast("APK সরানো যায়নি।", true); return; }
-      }
-      if (app.logo_path) await supabase.storage.from("app-logos").remove([app.logo_path]);
       const { error } = await supabase.from("apps").delete().eq("id", app.id);
       if (error) { showToast("অ্যাপ তথ্য মুছতে পারেনি: " + error.message, true); return; }
-      showToast("অ্যাপ মুছে ফেলা হয়েছে।");
+      const cleanups = await Promise.all([
+        app.apk_path ? supabase.storage.from("apks").remove([app.apk_path]) : Promise.resolve({ error: null }),
+        app.logo_path ? supabase.storage.from("app-logos").remove([app.logo_path]) : Promise.resolve({ error: null }),
+      ]);
+      showToast(cleanups.some(result => result.error)
+        ? "অ্যাপের রেকর্ড মুছে গেছে; একটি পুরোনো ফাইল স্টোরেজে থেকে যেতে পারে।"
+        : "অ্যাপ ও ফাইল মুছে ফেলা হয়েছে।", cleanups.some(result => result.error));
       await loadDashboard();
     }
     document.querySelectorAll("[data-admin-page]").forEach(button =>
@@ -499,7 +517,9 @@
       if (customerApps) {
         const owner = customerApps.dataset.customerApps;
         openPage("apps");
-        byId("appSearch").value = customers.find(person => person.id === owner)?.display_name || "";
+        selectedOwnerFilter = owner;
+        byId("appSearch").value = "";
+        byId("appSearch").placeholder = "এই গ্রাহকের অ্যাপ দেখানো হচ্ছে · সব অ্যাপের জন্য সার্চ ঘর খালি করুন";
         renderAllApps();
       }
       const deleteReview = event.target.closest("[data-delete-review]");
@@ -512,7 +532,10 @@
         await loadDashboard();
       }
     });
-    byId("appSearch").addEventListener("input", renderAllApps);
+    byId("appSearch").addEventListener("input", () => {
+      if (!byId("appSearch").value.trim()) selectedOwnerFilter = null;
+      renderAllApps();
+    });
     byId("appStatusFilter").addEventListener("change", renderAllApps);
     byId("customerSearch").addEventListener("input", renderCustomers);
     byId("customerStatusFilter").addEventListener("change", renderCustomers);
@@ -522,44 +545,55 @@
       if (!app) return;
       const logo = byId("editAppLogo").files?.[0];
       const apk = byId("editAppApk").files?.[0];
+      const saveButton = byId("saveAppChanges");
       if (logo && (logo.size > 2 * 1024 * 1024 || !["image/png", "image/jpeg", "image/webp"].includes(logo.type))) {
         showToast("লোগো PNG/JPG/WebP এবং ২ MB-এর কম হতে হবে।", true); return;
       }
       if (apk && (!apk.name.toLowerCase().endsWith(".apk") || apk.size > 50 * 1024 * 1024)) {
         showToast("APK .apk হতে হবে এবং ৫০ MB-এর কম হতে হবে।", true); return;
       }
+      saveButton.disabled = true;
+      saveButton.textContent = "সংরক্ষণ হচ্ছে…";
       let newLogo = null, newApk = null;
+      let saved = false;
       try {
         if (logo) newLogo = await uploadAdminFile("app-logos", logo, "." + logo.name.split(".").pop().toLowerCase(), logo.type);
         if (apk) newApk = await uploadAdminFile("apks", apk, ".apk", "application/vnd.android.package-archive");
+        const statusValue = byId("editAppStatus").value;
+        const days = Number(byId("editExpiry").value || 0);
+        const update = {
+          name: byId("editAppName").value.trim(),
+          version: byId("editAppVersion").value.trim() || "1.0",
+          category: byId("editAppCategory").value,
+          description: byId("editAppDescription").value.trim(),
+          review_status: statusValue,
+          is_published: statusValue === "approved",
+        };
+        if (newLogo) update.logo_path = newLogo;
+        if (newApk) { update.apk_path = newApk; update.file_size = apk.size; }
+        if (days > 0) update.expires_at = new Date(Date.now() + days * 86400000).toISOString();
+        const { error } = await supabase.from("apps").update(update).eq("id", app.id);
+        if (error) {
+          throw new Error("অ্যাপ আপডেট হয়নি: " + error.message);
+        }
+        saved = true;
+        let cleanupFailed = false;
+        if (newLogo && app.logo_path) cleanupFailed ||= Boolean((await supabase.storage.from("app-logos").remove([app.logo_path])).error);
+        if (newApk && app.apk_path) cleanupFailed ||= Boolean((await supabase.storage.from("apks").remove([app.apk_path])).error);
+        byId("appEditForm").reset();
+        byId("appModal").classList.remove("open");
+        showToast(cleanupFailed
+          ? "অ্যাপ আপডেট হয়েছে; পুরোনো একটি ফাইল স্টোরেজে থেকে যেতে পারে।"
+          : "অ্যাপের তথ্য, ছবি বা APK আপডেট হয়েছে।", cleanupFailed);
+        await loadDashboard();
       } catch (error) {
-        showToast("নতুন ফাইল আপলোড হয়নি: " + error.message, true); return;
+        if (!saved && newLogo) await supabase.storage.from("app-logos").remove([newLogo]).catch(() => {});
+        if (!saved && newApk) await supabase.storage.from("apks").remove([newApk]).catch(() => {});
+        showToast(error.message || "অ্যাপ আপডেট হয়নি।", true);
+      } finally {
+        saveButton.disabled = false;
+        saveButton.textContent = "পরিবর্তন সংরক্ষণ";
       }
-      const statusValue = byId("editAppStatus").value;
-      const days = Number(byId("editExpiry").value || 0);
-      const update = {
-        name: byId("editAppName").value.trim(),
-        version: byId("editAppVersion").value.trim() || "1.0",
-        category: byId("editAppCategory").value,
-        description: byId("editAppDescription").value.trim(),
-        review_status: statusValue,
-        is_published: statusValue === "approved",
-      };
-      if (newLogo) update.logo_path = newLogo;
-      if (newApk) { update.apk_path = newApk; update.file_size = apk.size; }
-      if (days > 0) update.expires_at = new Date(Date.now() + days * 86400000).toISOString();
-      const { error } = await supabase.from("apps").update(update).eq("id", app.id);
-      if (error) {
-        if (newLogo) await supabase.storage.from("app-logos").remove([newLogo]);
-        if (newApk) await supabase.storage.from("apks").remove([newApk]);
-        showToast("অ্যাপ আপডেট হয়নি: " + error.message, true); return;
-      }
-      if (newLogo && app.logo_path) await supabase.storage.from("app-logos").remove([app.logo_path]);
-      if (newApk && app.apk_path) await supabase.storage.from("apks").remove([app.apk_path]);
-      byId("appEditForm").reset();
-      byId("appModal").classList.remove("open");
-      showToast("অ্যাপের তথ্য, ছবি বা ভার্সন আপডেট হয়েছে।");
-      await loadDashboard();
     });
     byId("deleteAppButton").addEventListener("click", async () => {
       const app = apps.find(item => item.id === byId("deleteAppButton").dataset.appId);
@@ -586,6 +620,28 @@
         byId("customerModal").classList.remove("open");
         showToast(result.message);
         await loadDashboard();
+      } catch (error) {
+        showToast(error.message, true);
+      } finally { button.disabled = false; }
+    });
+    byId("setCustomerPassword").addEventListener("click", async () => {
+      const passwordInput = byId("editCustomerPassword");
+      const password = passwordInput.value;
+      if (!/^[A-Za-z0-9]{6,64}$/.test(password)) {
+        passwordInput.setCustomValidity("৬–৬৪টি ইংরেজি অক্ষর বা সংখ্যা দিন।");
+        passwordInput.reportValidity();
+        passwordInput.setCustomValidity("");
+        return;
+      }
+      const button = byId("setCustomerPassword");
+      button.disabled = true;
+      try {
+        const result = await adminAction("set_customer_password", {
+          user_id: byId("editCustomerId").value,
+          password,
+        });
+        passwordInput.value = "";
+        showToast(result.message);
       } catch (error) {
         showToast(error.message, true);
       } finally { button.disabled = false; }

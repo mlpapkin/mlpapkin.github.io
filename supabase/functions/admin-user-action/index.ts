@@ -65,6 +65,22 @@ Deno.serve(async (request) => {
       .maybeSingle();
     if (profileError || !profile) return json({ error: "Customer account was not found." }, 404);
 
+    if (action === "set_customer_password") {
+      const password = body.password;
+      if (typeof password !== "string" || !/^[A-Za-z0-9]{6,64}$/.test(password)) {
+        return json({ error: "পাসওয়ার্ডে ৬ থেকে ৬৪টি ইংরেজি অক্ষর বা সংখ্যা দিন।" }, 400);
+      }
+      const { error } = await admin.auth.admin.updateUserById(targetId, { password });
+      if (error) return json({ error: "পাসওয়ার্ড বদলানো যায়নি: " + error.message }, 400);
+      await admin.from("admin_audit_log").insert({
+        actor_id: user.id,
+        subject_user_id: targetId,
+        event: "customer.password_set",
+        details: { method: "admin_set" },
+      });
+      return json({ ok: true, message: "গ্রাহকের পাসওয়ার্ড বদলানো হয়েছে।" });
+    }
+
     if (action === "update_customer") {
       const displayName = String(body.display_name ?? profile.display_name).trim();
       const phone = String(body.phone ?? profile.phone ?? "").trim();

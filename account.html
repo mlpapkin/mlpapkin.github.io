@@ -94,7 +94,7 @@
 
         <form id="customerLoginForm" class="form-stack">
           <div class="form-control"><label for="loginEmail">ইমেইল</label><input id="loginEmail" name="email" type="email" autocomplete="email" required placeholder="name@example.com"></div>
-          <div class="form-control"><label for="loginPassword">পাসওয়ার্ড</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" required minlength="8"></div>
+          <div class="form-control"><label for="loginPassword">পাসওয়ার্ড</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" required minlength="6" maxlength="64"></div>
           <p class="form-status" id="loginStatus" role="status"></p>
           <button class="button" id="loginButton" type="submit">গ্রাহক হিসেবে লগইন</button>
           <button class="subtle-link" id="forgotPassword" type="button">পাসওয়ার্ড ভুলে গেছেন?</button>
@@ -104,15 +104,15 @@
           <div class="form-control"><label for="registerName">আপনার নাম</label><input id="registerName" name="display_name" required maxlength="50" autocomplete="name" placeholder="পুরো নাম"></div>
           <div class="form-control"><label for="registerPhone">মোবাইল নম্বর</label><input id="registerPhone" name="phone" type="tel" maxlength="24" autocomplete="tel" placeholder="+8801XXXXXXXXX"></div>
           <div class="form-control"><label for="registerEmail">জিমেইল / ইমেইল</label><input id="registerEmail" name="email" type="email" autocomplete="email" required placeholder="name@example.com"></div>
-          <div class="form-control"><label for="registerPassword">পাসওয়ার্ড</label><input id="registerPassword" name="password" type="password" autocomplete="new-password" required minlength="8" placeholder="কমপক্ষে ৮ অক্ষর"></div>
+          <div class="form-control"><label for="registerPassword">পাসওয়ার্ড</label><input id="registerPassword" name="password" type="password" autocomplete="new-password" required minlength="6" maxlength="64" pattern="[A-Za-z0-9]{6,64}" title="৬–৬৪টি ইংরেজি অক্ষর বা সংখ্যা ব্যবহার করুন" placeholder="৬–৬৪টি অক্ষর বা সংখ্যা"></div>
           <p class="form-status" id="registerStatus" role="status"></p>
           <button class="button" type="submit" id="registerButton">গ্রাহক অ্যাকাউন্ট রেজিস্টার</button>
-          <p class="form-help">ইমেইল নিশ্চিত করতে বলা হলে ইনবক্সের লিংকে চাপুন।</p>
+          <p class="form-help">পাসওয়ার্ডে ৬–৬৪টি ইংরেজি অক্ষর বা সংখ্যা ব্যবহার করুন।</p>
         </form>
 
         <form id="recoveryForm" class="form-stack" hidden>
-          <div class="form-control"><label for="newPassword">নতুন পাসওয়ার্ড</label><input id="newPassword" type="password" required minlength="8" autocomplete="new-password"></div>
-          <div class="form-control"><label for="confirmPassword">আবার লিখুন</label><input id="confirmPassword" type="password" required minlength="8" autocomplete="new-password"></div>
+          <div class="form-control"><label for="newPassword">নতুন পাসওয়ার্ড</label><input id="newPassword" type="password" required minlength="6" maxlength="64" pattern="[A-Za-z0-9]{6,64}" title="৬–৬৪টি ইংরেজি অক্ষর বা সংখ্যা ব্যবহার করুন" autocomplete="new-password"></div>
+          <div class="form-control"><label for="confirmPassword">আবার লিখুন</label><input id="confirmPassword" type="password" required minlength="6" maxlength="64" pattern="[A-Za-z0-9]{6,64}" title="৬–৬৪টি ইংরেজি অক্ষর বা সংখ্যা ব্যবহার করুন" autocomplete="new-password"></div>
           <p class="form-status" id="recoveryStatus" role="status"></p>
           <button class="button" type="submit">নতুন পাসওয়ার্ড সংরক্ষণ</button>
         </form>
@@ -183,6 +183,19 @@
       const node = document.getElementById(id);
       node.textContent = message;
       node.classList.toggle("error", Boolean(error));
+    }
+    function authErrorMessage(error, fallback) {
+      const message = String(error?.message || "");
+      const lower = message.toLowerCase();
+      if (lower.includes("email address not authorized") || lower.includes("email_address_not_authorized"))
+        return "এই ইমেইলে নিশ্চিতকরণ পাঠানো যায়নি। Supabase-এ Custom SMTP সেট করুন, অথবা ইমেইল নিশ্চিতকরণ বন্ধ করুন।";
+      if (lower.includes("email rate limit") || lower.includes("over_email_send_rate_limit"))
+        return "ইমেইল পাঠানোর সীমা শেষ হয়েছে। কিছুক্ষণ পরে চেষ্টা করুন।";
+      if (lower.includes("already registered") || lower.includes("already been registered"))
+        return "এই ইমেইলে আগে থেকেই অ্যাকাউন্ট আছে। লগইন করুন বা পাসওয়ার্ড রিসেট করুন।";
+      if (lower.includes("password") || lower.includes("weak_password"))
+        return "পাসওয়ার্ডে ৬–৬৪টি ইংরেজি অক্ষর বা সংখ্যা দিন।";
+      return message || fallback;
     }
     function showToast(message, error = false) {
       const node = document.getElementById("toast");
@@ -310,7 +323,7 @@
         password: String(form.get("password") || ""),
       });
       if (error || !data.user) {
-        status("loginStatus", error?.message || "ইমেইল বা পাসওয়ার্ড মেলেনি।", true);
+        status("loginStatus", authErrorMessage(error, "ইমেইল বা পাসওয়ার্ড মেলেনি।"), true);
         return;
       }
       await showDashboard(data.user);
@@ -324,20 +337,25 @@
       const name = String(form.get("display_name") || "").trim();
       const email = String(form.get("email") || "").trim();
       const phone = String(form.get("phone") || "").trim();
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password: String(form.get("password") || ""),
-        options: { data: { display_name: name, phone } },
-      });
-      button.disabled = false;
-      if (error) {
-        status("registerStatus", error.message || "রেজিস্ট্রেশন হয়নি।", true);
-        return;
-      }
-      if (data.session && data.user) {
-        await showDashboard(data.user);
-      } else {
-        status("registerStatus", "অ্যাকাউন্ট তৈরি হয়েছে। ইমেইল নিশ্চিত করে গ্রাহক লগইন করুন।");
+      try {
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password: String(form.get("password") || ""),
+          options: { data: { display_name: name, phone } },
+        });
+        if (error) {
+          status("registerStatus", authErrorMessage(error, "রেজিস্ট্রেশন হয়নি। আবার চেষ্টা করুন।"), true);
+          return;
+        }
+        if (data.session && data.user) {
+          await showDashboard(data.user);
+        } else {
+          status("registerStatus", "অ্যাকাউন্ট তৈরি হয়েছে। এখন ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন।");
+        }
+      } catch (error) {
+        status("registerStatus", authErrorMessage(error, "সংযোগে সমস্যা হয়েছে। ইন্টারনেট দেখে আবার চেষ্টা করুন।"), true);
+      } finally {
+        button.disabled = false;
       }
     });
     recoveryForm.addEventListener("submit", async event => {
@@ -349,7 +367,7 @@
       }
       const { error } = await supabase.auth.updateUser({ password });
       if (error) {
-        status("recoveryStatus", error.message, true);
+        status("recoveryStatus", authErrorMessage(error, "পাসওয়ার্ড বদলানো যায়নি।"), true);
         return;
       }
       status("recoveryStatus", "নতুন পাসওয়ার্ড সংরক্ষিত হয়েছে। এখন লগইন করুন।");
