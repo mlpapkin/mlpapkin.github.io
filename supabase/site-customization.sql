@@ -94,3 +94,8 @@ using (
   and auth.uid() = '52b996a8-c9e8-4c6d-a5ac-a224d87665ad'::uuid
 );
 
+
+
+-- The owner-checked Edge Function uses the server-only service role for account moderation.
+grant select, insert, update, delete on public.profiles, public.apps, public.reviews, public.admin_audit_log to service_role;
+grant usage, select on sequence public.reviews_id_seq, public.admin_audit_log_id_seq to service_role;
