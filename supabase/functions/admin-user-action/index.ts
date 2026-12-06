@@ -53,6 +53,49 @@ Deno.serve(async (request) => {
     });
     const body = await request.json();
     const action = String(body.action || "");
+
+    if (action === "update_site_settings") {
+      const input = body.settings || {};
+      const tickerEnabled = input.ticker_enabled;
+      const tickerDirection = input.ticker_direction;
+      const tickerText = input.ticker_text;
+      const footerTitle = input.footer_title;
+      const footerAbout = input.footer_about;
+      const contactEmail = input.contact_email;
+      const developerName = input.developer_name;
+      if (typeof tickerEnabled !== "boolean") return json({ error: "নিউজ টিকারের চালু/বন্ধ অবস্থা নির্বাচন করুন।" }, 400);
+      if (tickerDirection !== "left" && tickerDirection !== "right") return json({ error: "টিকারের চলার দিক সঠিক নয়।" }, 400);
+      if (typeof tickerText !== "string" || tickerText.length > 1800) return json({ error: "নিউজের লেখা ১৮০০ অক্ষরের মধ্যে রাখুন।" }, 400);
+      const tickerMessages = tickerText.split(/\r?\n/).map((line: string) => line.trim()).filter(Boolean);
+      if (tickerMessages.length > 8 || tickerMessages.some((line: string) => line.length > 180)) {
+        return json({ error: "সর্বোচ্চ ৮টি নিউজ বার্তা দিন; প্রতিটি ১৮০ অক্ষরের মধ্যে হতে হবে।" }, 400);
+      }
+      if (typeof footerTitle !== "string" || footerTitle.length > 48) return json({ error: "ফুটারের নাম ৪৮ অক্ষরের মধ্যে রাখুন।" }, 400);
+      if (typeof footerAbout !== "string" || footerAbout.length > 500) return json({ error: "সাইটের পরিচিতি ৫০০ অক্ষরের মধ্যে রাখুন।" }, 400);
+      if (typeof contactEmail !== "string" || (contactEmail && !validEmail(contactEmail))) return json({ error: "সঠিক যোগাযোগের ইমেইল দিন।" }, 400);
+      if (typeof developerName !== "string" || developerName.length > 80) return json({ error: "ডেভেলপার/পরিচালকের নাম ৮০ অক্ষরের মধ্যে রাখুন।" }, 400);
+
+      const { error: settingsError } = await admin.from("site_settings").upsert({
+        id: 1,
+        ticker_enabled: tickerEnabled,
+        ticker_direction: tickerDirection,
+        ticker_text: tickerText.trim(),
+        footer_title: footerTitle.trim() || "MlpAPK",
+        footer_about: footerAbout.trim(),
+        contact_email: contactEmail.trim().toLowerCase(),
+        developer_name: developerName.trim(),
+        updated_at: new Date().toISOString(),
+        updated_by: user.id,
+      }, { onConflict: "id" });
+      if (settingsError) return json({ error: "হোমপেজ সেটিংস সংরক্ষণ হয়নি: " + settingsError.message }, 500);
+      await admin.from("admin_audit_log").insert({
+        actor_id: user.id,
+        event: "site.updated",
+        details: { fields: ["ticker", "footer"], ticker_enabled: tickerEnabled, ticker_direction: tickerDirection, ticker_messages: tickerMessages.length },
+      });
+      return json({ ok: true, message: "হোমপেজ, নিউজ স্লাইডার ও ফুটার আপডেট হয়েছে।" });
+    }
+
     const targetId = String(body.user_id || "");
     if (!targetId || targetId === ADMIN_UID) {
       return json({ error: "A customer account is required." }, 400);
@@ -120,6 +163,15 @@ Deno.serve(async (request) => {
         if (error) return json({ error: "নাম বদলানো যায়নি: " + error.message }, 400);
       }
 
+      const previousProfile = {
+        email: profile.email,
+        display_name: profile.display_name,
+        phone: profile.phone,
+        account_status: profile.account_status,
+        plan_status: profile.plan_status,
+        monthly_upload_limit: profile.monthly_upload_limit,
+        paid_until: profile.paid_until,
+      };
       const update = await admin.from("profiles").update({
         email,
         display_name: displayName,
@@ -132,10 +184,31 @@ Deno.serve(async (request) => {
       }).eq("id", targetId);
       if (update.error) return json({ error: "অ্যাকাউন্ট তথ্য সংরক্ষণ হয়নি: " + update.error.message }, 500);
 
-      const { error: banError } = await admin.auth.admin.updateUserById(targetId, {
-        ban_duration: accountStatus === "suspended" ? "876000h" : "none",
-      });
-      if (banError) return json({ error: "অ্যাকাউন্টের সাইন-ইন অবস্থা বদলানো যায়নি: " + banError.message }, 500);
+      const needsAuthUpdate = email !== profile.email || displayName !== profile.display_name || accountStatus !== profile.account_status;
+      if (needsAuthUpdate) {
+        const { data: authData, error: userError } = await admin.auth.admin.getUserById(targetId);
+        if (userError || !authData.user) {
+          await admin.from("profiles").update(previousProfile).eq("id", targetId);
+          return json({ error: "গ্রাহকের লগইন অ্যাকাউন্ট পাওয়া যায়নি; আগের তথ্য ফিরিয়ে দেওয়া হয়েছে।" }, 404);
+        }
+        const authUpdate: { email?: string; email_confirm?: boolean; user_metadata?: Record<string, unknown>; ban_duration?: string } = {};
+        if (email !== profile.email) {
+          authUpdate.email = email;
+          authUpdate.email_confirm = true;
+        }
+        if (displayName !== profile.display_name) {
+          authUpdate.user_metadata = { ...(authData.user.user_metadata || {}), display_name: displayName };
+        }
+        if (accountStatus !== profile.account_status) {
+          authUpdate.ban_duration = accountStatus === "suspended" ? "876000h" : "none";
+        }
+        const { error: authUpdateError } = await admin.auth.admin.updateUserById(targetId, authUpdate);
+        if (authUpdateError) {
+          const rollback = await admin.from("profiles").update(previousProfile).eq("id", targetId);
+          const rollbackNote = rollback.error ? " প্রোফাইল ফিরিয়ে আনাও ব্যর্থ হয়েছে; পুনরায় দেখে নিন." : " আগের তথ্য ফিরিয়ে দেওয়া হয়েছে.";
+          return json({ error: "লগইন তথ্য আপডেট হয়নি: " + authUpdateError.message + rollbackNote }, 400);
+        }
+      }
 
       await admin.from("admin_audit_log").insert({
         actor_id: user.id,

@@ -92,6 +92,11 @@
     .admin-current-files a{color:#3158c7;font-size:10px;font-weight:850;text-decoration:none}
     .admin-current-files a:hover{text-decoration:underline}
     .admin-current-files span{color:#707b94;font-size:10px}
+    .custom-site-preview{overflow:hidden;border:1px solid #e5e9f2;border-radius:16px;background:#f4f6fb}
+    .custom-site-preview .news-ticker{margin:12px;border-radius:12px}
+    .custom-site-preview .site-footer{border-radius:0 0 15px 15px}
+    .custom-site-preview .footer-main{padding:19px 18px 14px}
+    .custom-site-preview .footer-bottom{padding:11px 18px}
     .toast.error{background:#fff0f1;color:#a52e40}
     @media(max-width:980px){.admin-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.admin-grid{grid-template-columns:1fr}}
     @media(max-width:760px){.admin-table-wrap{overflow:visible}.admin-table{display:block;min-width:0;width:100%}.admin-table thead{display:none}.admin-table tbody{display:grid;gap:9px}.admin-table tbody tr{display:block;padding:9px 12px;border:1px solid #e8edf5;border-radius:13px;background:#fff}.admin-table tbody td{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px solid #eef1f5;overflow-wrap:anywhere}.admin-table tbody td:last-child{border-bottom:0;padding-top:9px}.admin-table tbody td[data-label]::before{content:attr(data-label);color:#7d879e;font-size:9px;font-weight:850}.admin-table .row-actions{gap:7px}.admin-table .admin-small-button{min-height:34px;padding:8px 10px;font-size:10px}}
@@ -127,6 +132,7 @@
         <button data-admin-page="customers">গ্রাহক অ্যাকাউন্ট</button>
         <button data-admin-page="reviews">রেটিং ও রিভিউ</button>
         <button data-admin-page="activity">অ্যাক্টিভিটি লগ</button>
+        <button data-admin-page="customize">ওয়েবসাইট সাজান</button>
       </nav>
 
       <section class="admin-page-panel active" id="panel-overview">
@@ -170,6 +176,30 @@
       <section class="admin-page-panel" id="panel-reviews">
         <section class="admin-card"><div class="admin-card-head"><div><h2>গ্রাহকের রেটিং ও রিভিউ</h2><p>প্রকাশিত অ্যাপের রিভিউ দেখুন; অনুপযুক্ত লেখা সরিয়ে দিন।</p></div></div><div id="adminReviews" class="admin-list"></div></section>
       </section>
+
+      <section class="admin-page-panel" id="panel-customize">
+        <section class="admin-grid">
+          <section class="admin-card">
+            <div class="admin-card-head"><div><h2>হোমপেজ ও ফুটার কাস্টমাইজ</h2><p>নিউজ টিকার ও নিচের ফুটারের তথ্য এখানে বদলান। সংরক্ষণ হলে পাবলিক সাইটে দেখা যাবে।</p></div></div>
+            <form id="siteSettingsForm" class="admin-form-grid">
+              <div class="admin-field"><label for="siteTickerEnabled">নিউজ টিকার</label><select class="admin-select" id="siteTickerEnabled"><option value="true">চালু</option><option value="false">বন্ধ</option></select></div>
+              <div class="admin-field"><label for="siteTickerDirection">লেখার চলার দিক</label><select class="admin-select" id="siteTickerDirection"><option value="left">ডান দিক থেকে বামে</option><option value="right">বাম দিক থেকে ডানে</option></select></div>
+              <div class="admin-field full"><label for="siteTickerText">নিউজ / আপডেটের লেখা</label><textarea class="admin-textarea" id="siteTickerText" maxlength="1800" placeholder="প্রতি লাইনে একটি আপডেট লিখুন; সর্বোচ্চ ৮টি লাইন"></textarea><p class="admin-modal-note">প্রতি লাইনে একটি বার্তা লিখুন। সর্বোচ্চ ৮টি বার্তা, প্রতিটি ১৮০ অক্ষরের মধ্যে।</p></div>
+              <div class="admin-field"><label for="siteFooterTitle">ফুটারের শিরোনাম</label><input class="admin-input" id="siteFooterTitle" maxlength="48" placeholder="MlpAPK"></div>
+              <div class="admin-field"><label for="siteDeveloperName">ডেভেলপার / পরিচালকের নাম</label><input class="admin-input" id="siteDeveloperName" maxlength="80" placeholder="আপনার নাম বা প্রতিষ্ঠানের নাম"></div>
+              <div class="admin-field full"><label for="siteFooterAbout">ওয়েবসাইট সম্পর্কে</label><textarea class="admin-textarea" id="siteFooterAbout" maxlength="500" placeholder="আপনার সাইটের সংক্ষিপ্ত পরিচিতি"></textarea></div>
+              <div class="admin-field full"><label for="siteContactEmail">যোগাযোগের ইমেইল</label><input class="admin-input" id="siteContactEmail" type="email" maxlength="254" placeholder="name@example.com"></div>
+              <div class="admin-field full"><p class="form-status" id="siteSettingsStatus" role="status"></p><div style="display:flex;justify-content:end"><button class="button" id="saveSiteSettings" type="submit">পরিবর্তন সংরক্ষণ</button></div></div>
+            </form>
+          </section>
+          <section class="admin-card">
+            <div class="admin-card-head"><div><h2>লাইভ প্রিভিউ</h2><p>এখানে লেখা বদলালে সংরক্ষণের আগেই প্রিভিউ আপডেট হবে।</p></div></div>
+            <div class="custom-site-preview"><div class="news-ticker preview-ticker" id="siteTickerPreview" aria-label="নিউজ টিকার প্রিভিউ"><span class="ticker-badge">আপডেট</span><div class="ticker-window"><div class="ticker-track" id="siteTickerPreviewTrack"></div></div></div>
+              <footer class="site-footer preview-footer"><div class="footer-main"><div><span class="footer-brand" id="siteFooterPreviewTitle">MlpAPK</span><p class="footer-about" id="siteFooterPreviewAbout"></p></div><div class="footer-contact" id="siteFooterPreviewContact"></div></div><div class="footer-bottom"><span>© <span id="siteFooterPreviewYear"></span> <span id="siteFooterPreviewBottomTitle">MlpAPK</span></span><span id="siteFooterPreviewDeveloper"></span></div></footer>
+            </div>
+          </section>
+        </section>
+      </section>
     </section>
   </main>
 
@@ -206,7 +236,7 @@
         <div class="admin-field"><label for="editCustomerPassword">নতুন পাসওয়ার্ড সেট করুন</label><input class="admin-input" id="editCustomerPassword" type="password" minlength="6" maxlength="64" pattern="[A-Za-z0-9]{6,64}" autocomplete="new-password" placeholder="৬–৬৪টি অক্ষর বা সংখ্যা"></div>
         <div class="admin-field"><label>&nbsp;</label><button class="admin-small-button" type="button" id="setCustomerPassword">গ্রাহকের পাসওয়ার্ড বদলান</button></div>
         <div class="admin-field full"><p class="admin-modal-note">নতুন পাসওয়ার্ড গ্রাহককে নিরাপদভাবে জানিয়ে দিন। পাসওয়ার্ড দেখা বা লগে রাখা হবে না। ইমেইল রিসেটের জন্য কাস্টম SMTP দরকার হতে পারে।</p></div>
-        <div class="admin-field full admin-modal-actions"><button class="admin-small-button bad" type="button" id="deleteCustomerButton">অ্যাকাউন্ট ও অ্যাপ মুছুন</button><div><button class="admin-small-button" type="button" id="resetCustomerPassword">রিসেট ইমেইল পাঠান</button><button class="admin-small-button" type="button" data-close-modal="customerModal">বাতিল</button><button class="button" type="submit">গ্রাহক তথ্য সংরক্ষণ</button></div></div>
+        <div class="admin-field full admin-modal-actions"><button class="admin-small-button bad" type="button" id="deleteCustomerButton">অ্যাকাউন্ট ও অ্যাপ মুছুন</button><div><button class="admin-small-button" type="button" id="resetCustomerPassword">রিসেট ইমেইল পাঠান</button><button class="admin-small-button" type="button" data-close-modal="customerModal">বাতিল</button><button class="button" id="saveCustomerChanges" type="submit">গ্রাহক তথ্য সংরক্ষণ</button></div></div>
       </form>
     </div>
   </div>
@@ -236,6 +266,15 @@
     let customers = [];
     let audit = [];
     let reviews = [];
+    let siteSettings = {
+      ticker_enabled: false,
+      ticker_direction: "left",
+      ticker_text: "",
+      footer_title: "MlpAPK",
+      footer_about: "Android অ্যাপের বিস্তারিত, রেটিং ও APK ডাউনলোড—এক জায়গায়।",
+      contact_email: "",
+      developer_name: "",
+    };
     let selectedOwnerFilter = null;
     let toastTimer = 0;
     const byId = id => document.getElementById(id);
@@ -264,10 +303,15 @@
       }
     }
     async function adminAction(action, payload) {
-      const { data } = await supabase.auth.getSession();
-      const token = data.session?.access_token;
-      if (!token) throw new Error("অ্যাডমিন সেশন শেষ হয়েছে। আবার লগইন করুন।");
-      const response = await fetch(edgeUrl, {
+      let { data, error } = await supabase.auth.getSession();
+      if (error) throw new Error("অ্যাডমিন সেশন পড়া যায়নি। আবার লগইন করুন।");
+      let session = data.session;
+      if (!session || !session.access_token || (session.expires_at && session.expires_at * 1000 < Date.now() + 30000)) {
+        const refreshed = await supabase.auth.refreshSession();
+        if (refreshed.error || !refreshed.data.session) throw new Error("অ্যাডমিন সেশন শেষ হয়েছে। আবার লগইন করুন।");
+        session = refreshed.data.session;
+      }
+      const send = token => fetch(edgeUrl, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -276,9 +320,56 @@
         },
         body: JSON.stringify({ action, ...payload }),
       });
+      let response = await send(session.access_token);
+      if (response.status === 401) {
+        const refreshed = await supabase.auth.refreshSession();
+        if (!refreshed.error && refreshed.data.session?.access_token) response = await send(refreshed.data.session.access_token);
+      }
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "অ্যাডমিন অ্যাকশন সম্পন্ন হয়নি।");
       return result;
+    }
+    function readSiteSettingsForm() {
+      return {
+        ticker_enabled: byId("siteTickerEnabled").value === "true",
+        ticker_direction: byId("siteTickerDirection").value,
+        ticker_text: byId("siteTickerText").value.trim(),
+        footer_title: byId("siteFooterTitle").value.trim(),
+        footer_about: byId("siteFooterAbout").value.trim(),
+        contact_email: byId("siteContactEmail").value.trim(),
+        developer_name: byId("siteDeveloperName").value.trim(),
+      };
+    }
+    function renderTicker(track, settings) {
+      const messages = String(settings.ticker_text || "").split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+      const content = messages.map(message => '<span class="ticker-item">' + escapeHTML(message) + '</span>').join("");
+      track.innerHTML = content ? '<div class="ticker-content">' + content + '</div><div class="ticker-content" aria-hidden="true">' + content + '</div>' : "";
+    }
+    function renderSitePreview() {
+      const settings = readSiteSettingsForm();
+      const ticker = byId("siteTickerPreview");
+      ticker.hidden = !settings.ticker_enabled || !settings.ticker_text.trim();
+      ticker.dataset.direction = settings.ticker_direction;
+      renderTicker(byId("siteTickerPreviewTrack"), settings);
+      const title = settings.footer_title || "MlpAPK";
+      byId("siteFooterPreviewTitle").textContent = title;
+      byId("siteFooterPreviewBottomTitle").textContent = title;
+      byId("siteFooterPreviewAbout").textContent = settings.footer_about || "Android অ্যাপের বিস্তারিত, রেটিং ও APK ডাউনলোড—এক জায়গায়।";
+      byId("siteFooterPreviewYear").textContent = new Date().getFullYear();
+      byId("siteFooterPreviewDeveloper").textContent = settings.developer_name ? "পরিচালনায়: " + settings.developer_name : "";
+      byId("siteFooterPreviewContact").innerHTML = settings.contact_email
+        ? '<a href="mailto:' + escapeHTML(settings.contact_email) + '">✉ ' + escapeHTML(settings.contact_email) + '</a>'
+        : '<span class="footer-contact-hint">যোগাযোগের ইমেইল যোগ করুন</span>';
+    }
+    function fillSiteSettingsForm() {
+      byId("siteTickerEnabled").value = String(siteSettings.ticker_enabled);
+      byId("siteTickerDirection").value = siteSettings.ticker_direction;
+      byId("siteTickerText").value = siteSettings.ticker_text;
+      byId("siteFooterTitle").value = siteSettings.footer_title;
+      byId("siteFooterAbout").value = siteSettings.footer_about;
+      byId("siteContactEmail").value = siteSettings.contact_email;
+      byId("siteDeveloperName").value = siteSettings.developer_name;
+      renderSitePreview();
     }
     function openPage(page) {
       document.querySelectorAll(".admin-page-panel").forEach(panel => panel.classList.toggle("active", panel.id === "panel-" + page));
@@ -288,6 +379,7 @@
       if (page === "customers") renderCustomers();
       if (page === "reviews") renderReviews();
       if (page === "activity") renderAudit();
+      if (page === "customize") renderSitePreview();
     }
     function appArt(app) {
       if (app.logo_path) return '<span class="review-icon"><img src="' + escapeHTML(logoURL(app.logo_path)) + '" alt=""></span>';
@@ -354,6 +446,7 @@
         "customer.password_reset_sent": "পাসওয়ার্ড রিসেট ইমেইল পাঠানো",
         "customer.password_set": "অ্যাডমিন গ্রাহকের পাসওয়ার্ড বদলেছেন",
         "customer.deleted": "গ্রাহক অ্যাকাউন্ট মুছে ফেলা হয়েছে",
+        "site.updated": "হোমপেজ ও ফুটার কাস্টমাইজ করা হয়েছে",
       };
       byId("activityLog").innerHTML = audit.length ? audit.map(row => {
         const actor = row.actor_id === ADMIN_UID ? "অ্যাডমিন" :
@@ -376,11 +469,12 @@
       }).join("") : '<div class="admin-empty">এখনো কোনো রিভিউ নেই।</div>';
     }
     async function loadDashboard() {
-      const [appResult, customerResult, auditResult, reviewResult] = await Promise.all([
+      const [appResult, customerResult, auditResult, reviewResult, siteSettingsResult] = await Promise.all([
         supabase.from("apps").select("id,name,description,category,version,icon,logo_path,apk_path,file_size,owner_id,review_status,approved_at,expires_at,created_at,is_published").order("created_at", { ascending: false }),
         supabase.from("profiles").select("id,email,display_name,phone,account_status,plan_status,monthly_upload_limit,trial_ends_at,paid_until,free_app_used_at,created_at").order("created_at", { ascending: false }),
         supabase.from("admin_audit_log").select("id,actor_id,subject_user_id,app_id,event,details,created_at").order("created_at", { ascending: false }).limit(100),
         supabase.from("reviews").select("id,app_id,user_id,author_name,rating,comment,created_at").order("created_at", { ascending: false }),
+        supabase.from("site_settings").select("id,ticker_enabled,ticker_direction,ticker_text,footer_title,footer_about,contact_email,developer_name").eq("id", 1).maybeSingle(),
       ]);
       if (appResult.error || customerResult.error) {
         showToast("ডেটাবেস আপডেট চালু হয়নি। আগে account-management.sql চালান।", true);
@@ -390,6 +484,15 @@
       customers = (customerResult.data || []).filter(person => person.id !== ADMIN_UID);
       audit = auditResult.data || [];
       reviews = reviewResult.data || [];
+      if (siteSettingsResult.error) {
+        setStatus("siteSettingsStatus", "সাইট কাস্টমাইজেশন ডেটাবেসে চালু হয়নি। site-customization.sql চালাতে হবে।", true);
+      } else if (siteSettingsResult.data) {
+        siteSettings = { ...siteSettings, ...siteSettingsResult.data };
+        fillSiteSettingsForm();
+        setStatus("siteSettingsStatus", "সাইটের বর্তমান সেটিংস লোড হয়েছে।");
+      } else {
+        fillSiteSettingsForm();
+      }
       const pending = apps.filter(app => app.review_status === "pending").length;
       const published = apps.filter(app => app.review_status === "approved" && (!app.expires_at || new Date(app.expires_at) > new Date())).length;
       const expiring = apps.filter(app => app.expires_at && new Date(app.expires_at) > new Date() && new Date(app.expires_at) < new Date(Date.now() + 30 * 86400000)).length;
@@ -603,8 +706,9 @@
     byId("customerEditForm").addEventListener("submit", async event => {
       event.preventDefault();
       const id = byId("editCustomerId").value;
-      const button = event.submitter;
+      const button = byId("saveCustomerChanges");
       button.disabled = true;
+      button.textContent = "সংরক্ষণ হচ্ছে…";
       try {
         const date = byId("editPaidUntil").value;
         const result = await adminAction("update_customer", {
@@ -622,7 +726,40 @@
         await loadDashboard();
       } catch (error) {
         showToast(error.message, true);
-      } finally { button.disabled = false; }
+      } finally { button.disabled = false; button.textContent = "গ্রাহক তথ্য সংরক্ষণ"; }
+    });
+    ["siteTickerEnabled", "siteTickerDirection", "siteTickerText", "siteFooterTitle", "siteFooterAbout", "siteContactEmail", "siteDeveloperName"]
+      .forEach(id => byId(id).addEventListener("input", renderSitePreview));
+    ["siteTickerEnabled", "siteTickerDirection"].forEach(id => byId(id).addEventListener("change", renderSitePreview));
+    byId("siteSettingsForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const settings = readSiteSettingsForm();
+      const messages = settings.ticker_text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+      if (messages.length > 8 || messages.some(message => message.length > 180)) {
+        setStatus("siteSettingsStatus", "সর্বোচ্চ ৮টি বার্তা দিন; প্রতিটি ১৮০ অক্ষরের মধ্যে হতে হবে।", true);
+        return;
+      }
+      if (settings.contact_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(settings.contact_email)) {
+        setStatus("siteSettingsStatus", "সঠিক যোগাযোগের ইমেইল ঠিকানা দিন।", true);
+        return;
+      }
+      const button = byId("saveSiteSettings");
+      button.disabled = true;
+      button.textContent = "সংরক্ষণ হচ্ছে…";
+      setStatus("siteSettingsStatus", "পরিবর্তন সংরক্ষণ হচ্ছে…");
+      try {
+        const result = await adminAction("update_site_settings", { settings });
+        siteSettings = { ...siteSettings, ...settings };
+        setStatus("siteSettingsStatus", result.message || "সাইটের পরিবর্তন সংরক্ষিত হয়েছে।");
+        renderSitePreview();
+        await loadDashboard();
+        showToast(result.message || "সাইটের পরিবর্তন সংরক্ষিত হয়েছে।");
+      } catch (error) {
+        setStatus("siteSettingsStatus", error.message || "সাইটের পরিবর্তন সংরক্ষণ হয়নি।", true);
+      } finally {
+        button.disabled = false;
+        button.textContent = "পরিবর্তন সংরক্ষণ";
+      }
     });
     byId("setCustomerPassword").addEventListener("click", async () => {
       const passwordInput = byId("editCustomerPassword");
@@ -713,6 +850,7 @@
     async function initialize() {
       const { data } = await supabase.auth.getSession();
       if (data.session?.user?.id === ADMIN_UID) setAdmin(data.session.user);
+      else fillSiteSettingsForm();
     }
     initialize();
   </script>

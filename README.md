@@ -11,8 +11,8 @@
 ## আপডেট চালু করার ধাপ
 
 1. এই ফোল্ডারের ওয়েবসাইট ফাইলগুলো GitHub Pages রিপোজিটরির মূল ফোল্ডারে প্রকাশ করুন।
-2. Supabase Dashboard → SQL Editor-এ আগে `supabase/upgrade.sql`, তারপর `supabase/account-management.sql` একবার করে চালান। দ্বিতীয় SQL-টি প্রোফাইলের ব্যক্তিগত তথ্য, গ্রাহক আপলোড সীমা, অ্যাপ অনুমোদন এবং অডিট লগের নিয়ম যোগ করে।
-3. Supabase Dashboard → Edge Functions-এ `admin-user-action` নামে ফাংশন তৈরি করে `supabase/functions/admin-user-action/index.ts` প্রকাশ করুন। Supabase-এর server-side `SUPABASE_SERVICE_ROLE_KEY` secret ফাংশনের পরিবেশে থাকতে হবে; এই secret কখনো ওয়েবসাইটের JavaScript-এ রাখবেন না।
+2. Supabase Dashboard → SQL Editor-এ আগে `supabase/upgrade.sql`, তারপর `supabase/account-management.sql`, এরপর `supabase/site-customization.sql` একবার করে চালান। শেষ SQL-টি নিউজ স্লাইডার ও ফুটারের প্রকাশ্য তথ্য সংরক্ষণের টেবিল তৈরি করে; শুধু পড়া সবার জন্য, লেখা বদলানো মালিকের Edge Function দিয়ে হয়।
+3. Supabase Dashboard → Edge Functions → `admin-user-action` → Code-এ `supabase/functions/admin-user-action/index.ts` প্রকাশ করুন। Supabase-এর server-side `SUPABASE_SERVICE_ROLE_KEY` secret ফাংশনের পরিবেশে থাকতে হবে; এই secret কখনো ওয়েবসাইটের JavaScript-এ রাখবেন না।
 4. Supabase Auth → URL Configuration-এ Site URL `https://mlpapkin.github.io` রাখুন এবং Redirect URLs-এ `https://mlpapkin.github.io/account.html?mode=recover` যোগ করুন, যাতে পাসওয়ার্ড রিসেটের ইমেইল সঠিক পেজে ফেরে।
 5. `/account.html` থেকে গ্রাহক রেজিস্টার এবং `/admin.html` থেকে আগের নির্ধারিত অ্যাডমিন অ্যাকাউন্ট দিয়ে লগইন করুন। অ্যাডমিন UID কোডে স্থিরভাবে নির্ধারিত; অন্য কোনো অ্যাকাউন্ট অ্যাডমিন কন্ট্রোল পাবে না।
 
@@ -24,6 +24,7 @@
 - পেইড প্ল্যানের মূল্য ও অনলাইন পেমেন্ট ব্যবস্থা এখনো নির্ধারিত নয়; আপাতত অ্যাডমিন প্যানেল থেকে ম্যানুয়ালি প্ল্যান চালু করতে হবে।
 - গ্রাহকের নতুন অ্যাপ প্রথমে অপেক্ষমাণ থাকবে। অ্যাডমিন নাম, লেখা, বিভাগ, লোগো, APK ও ভার্সন সম্পাদনা করে অনুমোদন, আড়াল, প্রত্যাখ্যান বা মুছতে পারবেন।
 - অ্যাডমিন গ্রাহকের অ্যাকাউন্টের তথ্য, অবস্থা, সীমা ও পাসওয়ার্ড বদলাতে পারবেন। পাসওয়ার্ড রিসেট ইমেইল ব্যবহারে SMTP লাগতে পারে।
+- অ্যাডমিনের “ওয়েবসাইট সাজান” বিভাগ থেকে হোমপেজের নিউজ স্লাইডারের বার্তা ও দিক, ফুটারের শিরোনাম, পরিচিতি, যোগাযোগের ইমেইল এবং পরিচালকের নাম বদলানো যায়।
 - APK সর্বোচ্চ ৫০ MB; লোগো PNG/JPG/WebP এবং সর্বোচ্চ ২ MB। APK bucket public থাকায় প্রকাশিত ফাইলের সরাসরি URL যার কাছে থাকবে, সে ডাউনলোড করতে পারবে।
 - অ্যাডমিন পাসওয়ার্ড দেখতে বা অডিট লগে রাখতে পারবেন না। অ্যাডমিন নতুন পাসওয়ার্ড সেট করলে গ্রাহককে নিরাপদভাবে জানাতে হবে।
 

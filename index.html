@@ -31,6 +31,11 @@
       </div>
     </section>
 
+    <section class="news-ticker" id="newsTicker" aria-label="ওয়েবসাইটের সর্বশেষ আপডেট" hidden>
+      <span class="ticker-badge"><span aria-hidden="true">✦</span> নতুন খবর</span>
+      <div class="ticker-window"><div class="ticker-track" id="newsTickerTrack"></div></div>
+    </section>
+
     <section class="catalog" id="apps" aria-labelledby="catalogTitle">
       <div class="catalog-heading">
         <div><h2 id="catalogTitle">সব অ্যাপ</h2><p>বিস্তারিত, রেটিং ও APK ডাউনলোড এক জায়গায়।</p></div>
@@ -47,10 +52,22 @@
     </section>
   </main>
 
-  <footer class="site-footer"><div class="shell footer-inner">
-    <span><strong>MlpAPK</strong> · Android অ্যাপ লাইব্রেরি</span>
-    <span>শুধু নিজের তৈরি বা ব্যবহারের অনুমতি আছে এমন অ্যাপ শেয়ার করুন।</span>
-  </div></footer>
+  <footer class="site-footer">
+    <div class="shell">
+      <div class="footer-main">
+        <div class="footer-brand-block">
+          <span class="footer-mark" aria-hidden="true">M</span>
+          <div><span class="footer-brand" id="siteFooterTitle">MlpAPK</span><p class="footer-about" id="siteFooterAbout">Android অ্যাপের বিস্তারিত, রেটিং ও APK ডাউনলোড—এক জায়গায়।</p></div>
+        </div>
+        <div class="footer-contact" id="siteFooterContact" hidden><span class="footer-label">যোগাযোগ</span><a id="siteContactEmail" href="mailto:">✉ ইমেইল করুন</a></div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="siteFooterYear"></span> <span id="siteFooterBottomTitle">MlpAPK</span> · সর্বস্বত্ব সংরক্ষিত</span>
+        <span id="siteFooterDeveloper" hidden></span>
+        <span>শুধু অনুমোদিত বা নিজের তৈরি অ্যাপ শেয়ার করুন।</span>
+      </div>
+    </div>
+  </footer>
 
   <dialog id="appDialog">
     <div class="dialog-head">
@@ -96,8 +113,48 @@
   <script type="module">
     import { escapeHTML, supabase, fileSize, formatDate, logoURL, apkURL } from "/assets/config.js";
     const state = { apps: [], reviews: [], reviewsAvailable: false, currentUser: null, filter: "সব", query: "", sort: "newest", slide: 0, activeApp: null, favorites: new Set() };
+    const defaultSiteSettings = {
+      ticker_enabled: false, ticker_direction: "left", ticker_text: "",
+      footer_title: "MlpAPK",
+      footer_about: "Android অ্যাপের বিস্তারিত, রেটিং ও APK ডাউনলোড—এক জায়গায়।",
+      contact_email: "", developer_name: "",
+    };
     const grid = document.getElementById("appGrid");
     const track = document.getElementById("carouselTrack");
+
+    function renderTickerContent(node, text) {
+      const messages = String(text || "").split(/\r?\n/).map(message => message.trim()).filter(Boolean);
+      const items = messages.map(message => '<span class="ticker-item">' + escapeHTML(message) + '</span>').join("");
+      node.innerHTML = items ? '<div class="ticker-content">' + items + '</div><div class="ticker-content" aria-hidden="true">' + items + '</div>' : "";
+      return messages.length;
+    }
+    async function loadSiteSettings() {
+      const { data, error } = await supabase.from("site_settings")
+        .select("id,ticker_enabled,ticker_direction,ticker_text,footer_title,footer_about,contact_email,developer_name")
+        .eq("id", 1).maybeSingle();
+      if (error || !data) return;
+      const settings = { ...defaultSiteSettings, ...data };
+      const ticker = document.getElementById("newsTicker");
+      const count = renderTickerContent(document.getElementById("newsTickerTrack"), settings.ticker_text);
+      ticker.dataset.direction = settings.ticker_direction === "right" ? "right" : "left";
+      ticker.hidden = !settings.ticker_enabled || !count;
+      const title = settings.footer_title || "MlpAPK";
+      document.getElementById("siteFooterTitle").textContent = title;
+      document.getElementById("siteFooterBottomTitle").textContent = title;
+      document.getElementById("siteFooterAbout").textContent = settings.footer_about || defaultSiteSettings.footer_about;
+      document.getElementById("siteFooterYear").textContent = new Date().getFullYear();
+      const developer = document.getElementById("siteFooterDeveloper");
+      developer.hidden = !settings.developer_name;
+      developer.textContent = settings.developer_name ? "পরিচালনায়: " + settings.developer_name : "";
+      const contact = document.getElementById("siteFooterContact");
+      const emailLink = document.getElementById("siteContactEmail");
+      const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(settings.contact_email || "");
+      contact.hidden = !validEmail;
+      if (validEmail) {
+        emailLink.href = "mailto:" + settings.contact_email;
+        emailLink.textContent = "✉ " + settings.contact_email;
+      }
+    }
     const dots = document.getElementById("carouselDots");
     const appDialog = document.getElementById("appDialog");
     const toast = document.getElementById("toast");
@@ -377,6 +434,7 @@
     });
     await loadApps();
     await refreshReviews();
+    await loadSiteSettings();
   </script>
 </body>
 </html>
