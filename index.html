@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f5f7fb">
   <meta name="description" content="MlpAPK — Android অ্যাপ খুঁজুন, রেটিং দেখুন এবং APK ডাউনলোড করুন।">
   <title>MlpAPK — Android Apps</title>
-  <link rel="stylesheet" href="/assets/site.css?v=20261206">
+  <link rel="stylesheet" href="/assets/site.css?v=20261206-site-2">
 </head>
 <body>
   <header class="site-header shell">
@@ -23,11 +23,17 @@
         <div><p class="section-eyebrow">MlpAPK লাইব্রেরি</p><h1 id="featuredTitle">অ্যাপগুলো এক নজরে</h1></div>
         <span class="carousel-count" id="carouselCount"></span>
       </div>
-      <div class="carousel" id="carousel" aria-label="অ্যাপ স্লাইডার">
-        <div class="carousel-track" id="carouselTrack"></div>
-        <button class="carousel-control prev" id="slidePrev" type="button" aria-label="আগের অ্যাপ">‹</button>
-        <button class="carousel-control next" id="slideNext" type="button" aria-label="পরের অ্যাপ">›</button>
-        <div class="carousel-dots" id="carouselDots" aria-label="স্লাইড নির্বাচন"></div>
+      <div class="featured-layout" id="featuredLayout">
+        <div class="carousel" id="carousel" aria-label="অ্যাপ স্লাইডার">
+          <div class="carousel-track" id="carouselTrack"></div>
+          <button class="carousel-control prev" id="slidePrev" type="button" aria-label="আগের অ্যাপ">‹</button>
+          <button class="carousel-control next" id="slideNext" type="button" aria-label="পরের অ্যাপ">›</button>
+          <div class="carousel-dots" id="carouselDots" aria-label="স্লাইড নির্বাচন"></div>
+        </div>
+        <aside class="promo-card" id="promoCard" aria-label="বিশেষ প্রচার" hidden>
+          <div class="promo-art" id="promoArt"><img id="promoImage" alt="" hidden><span id="promoFallback" aria-hidden="true">✦</span></div>
+          <div class="promo-copy"><span class="promo-kicker">বিশেষ খবর</span><h2 id="promoTitle"></h2><p id="promoBody"></p><a class="promo-link" id="promoLink" href="#" hidden>আরও জানুন <span aria-hidden="true">→</span></a></div>
+        </aside>
       </div>
     </section>
 
@@ -56,7 +62,7 @@
     <div class="shell">
       <div class="footer-main">
         <div class="footer-brand-block">
-          <span class="footer-mark" aria-hidden="true">M</span>
+          <span class="footer-mark" aria-hidden="true"><img id="siteFooterImage" alt="" hidden><span id="siteFooterFallback">M</span></span>
           <div><span class="footer-brand" id="siteFooterTitle">MlpAPK</span><p class="footer-about" id="siteFooterAbout">Android অ্যাপের বিস্তারিত, রেটিং ও APK ডাউনলোড—এক জায়গায়।</p></div>
         </div>
         <div class="footer-contact" id="siteFooterContact" hidden><span class="footer-label">যোগাযোগ</span><a id="siteContactEmail" href="mailto:">✉ ইমেইল করুন</a></div>
@@ -111,13 +117,15 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script type="module">
-    import { escapeHTML, supabase, fileSize, formatDate, logoURL, apkURL } from "/assets/config.js";
+    import { escapeHTML, supabase, fileSize, formatDate, logoURL, apkURL, siteAssetURL } from "/assets/config.js?v=20261206-site-2";
     const state = { apps: [], reviews: [], reviewsAvailable: false, currentUser: null, filter: "সব", query: "", sort: "newest", slide: 0, activeApp: null, favorites: new Set() };
     const defaultSiteSettings = {
       ticker_enabled: false, ticker_direction: "left", ticker_text: "",
+      ticker_background_color: "#1b3268", ticker_text_color: "#f5f7ff", ticker_accent_color: "#83e3c5",
+      promo_enabled: false, promo_title: "", promo_body: "", promo_image_path: "", promo_link_label: "", promo_link_url: "",
       footer_title: "MlpAPK",
       footer_about: "Android অ্যাপের বিস্তারিত, রেটিং ও APK ডাউনলোড—এক জায়গায়।",
-      contact_email: "", developer_name: "",
+      contact_email: "", developer_name: "", footer_image_path: "",
     };
     const grid = document.getElementById("appGrid");
     const track = document.getElementById("carouselTrack");
@@ -126,23 +134,74 @@
       const messages = String(text || "").split(/\r?\n/).map(message => message.trim()).filter(Boolean);
       const items = messages.map(message => '<span class="ticker-item">' + escapeHTML(message) + '</span>').join("");
       node.innerHTML = items ? '<div class="ticker-content">' + items + '</div><div class="ticker-content" aria-hidden="true">' + items + '</div>' : "";
+      const firstCopy = node.querySelector(".ticker-content");
+      if (firstCopy) node.style.animationDuration = Math.max(36, Math.min(420, Math.ceil(firstCopy.scrollWidth / 55))) + "s";
       return messages.length;
+    }
+    function safeSiteLink(value) {
+      if (!value) return "";
+      try {
+        const url = new URL(value, location.origin);
+        return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+      } catch (_) { return ""; }
     }
     async function loadSiteSettings() {
       const { data, error } = await supabase.from("site_settings")
-        .select("id,ticker_enabled,ticker_direction,ticker_text,footer_title,footer_about,contact_email,developer_name")
+        .select("id,ticker_enabled,ticker_direction,ticker_text,ticker_background_color,ticker_text_color,ticker_accent_color,promo_enabled,promo_title,promo_body,promo_image_path,promo_link_label,promo_link_url,footer_title,footer_about,contact_email,developer_name,footer_image_path")
         .eq("id", 1).maybeSingle();
       if (error || !data) return;
       const settings = { ...defaultSiteSettings, ...data };
       const ticker = document.getElementById("newsTicker");
       const count = renderTickerContent(document.getElementById("newsTickerTrack"), settings.ticker_text);
       ticker.dataset.direction = settings.ticker_direction === "right" ? "right" : "left";
+      ticker.style.setProperty("--ticker-background", settings.ticker_background_color || defaultSiteSettings.ticker_background_color);
+      ticker.style.setProperty("--ticker-text", settings.ticker_text_color || defaultSiteSettings.ticker_text_color);
+      ticker.style.setProperty("--ticker-accent", settings.ticker_accent_color || defaultSiteSettings.ticker_accent_color);
       ticker.hidden = !settings.ticker_enabled || !count;
+      const promo = document.getElementById("promoCard");
+      const promoTitle = String(settings.promo_title || "").trim();
+      const promoBody = String(settings.promo_body || "").trim();
+      const promoReady = Boolean(settings.promo_enabled && (promoTitle || promoBody));
+      promo.hidden = !promoReady;
+      document.getElementById("featuredLayout").classList.toggle("has-promo", promoReady);
+      document.getElementById("promoTitle").textContent = promoTitle;
+      document.getElementById("promoBody").textContent = promoBody;
+      const promoImage = document.getElementById("promoImage");
+      const promoFallback = document.getElementById("promoFallback");
+      if (settings.promo_image_path) {
+        promoImage.src = siteAssetURL(settings.promo_image_path);
+        promoImage.hidden = false;
+        promoImage.onerror = () => { promoImage.hidden = true; promoFallback.hidden = false; };
+        promoFallback.hidden = true;
+      } else {
+        promoImage.removeAttribute("src");
+        promoImage.hidden = true;
+        promoFallback.hidden = false;
+      }
+      const promoLink = document.getElementById("promoLink");
+      const promoURL = safeSiteLink(settings.promo_link_url);
+      promoLink.hidden = !promoReady || !promoURL;
+      if (promoURL) {
+        promoLink.href = promoURL;
+        promoLink.textContent = (settings.promo_link_label || "আরও জানুন") + " →";
+      }
       const title = settings.footer_title || "MlpAPK";
       document.getElementById("siteFooterTitle").textContent = title;
       document.getElementById("siteFooterBottomTitle").textContent = title;
       document.getElementById("siteFooterAbout").textContent = settings.footer_about || defaultSiteSettings.footer_about;
       document.getElementById("siteFooterYear").textContent = new Date().getFullYear();
+      const footerImage = document.getElementById("siteFooterImage");
+      const footerFallback = document.getElementById("siteFooterFallback");
+      if (settings.footer_image_path) {
+        footerImage.src = siteAssetURL(settings.footer_image_path);
+        footerImage.hidden = false;
+        footerImage.onerror = () => { footerImage.hidden = true; footerFallback.hidden = false; };
+        footerFallback.hidden = true;
+      } else {
+        footerImage.removeAttribute("src");
+        footerImage.hidden = true;
+        footerFallback.hidden = false;
+      }
       const developer = document.getElementById("siteFooterDeveloper");
       developer.hidden = !settings.developer_name;
       developer.textContent = settings.developer_name ? "পরিচালনায়: " + settings.developer_name : "";

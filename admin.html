@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#101a37">
   <meta name="robots" content="noindex,nofollow">
   <title>অ্যাডমিন কন্ট্রোল — MlpAPK</title>
-  <link rel="stylesheet" href="/assets/site.css?v=20261206">
+  <link rel="stylesheet" href="/assets/site.css?v=20261206-site-2">
   <style>
     body.admin-page{background:#f4f6fb;color:#18213b}
     .admin-header{background:#101a37;color:#f8faff;border:0}
@@ -88,6 +88,18 @@
     .admin-modal-actions{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
     .admin-modal-actions>div{display:flex;gap:7px;flex-wrap:wrap}
     .admin-modal-note{color:#8a94a9;font-size:9px;margin:9px 0 0}
+    .custom-section-title{grid-column:1/-1;margin:8px 0 0;padding-top:12px;border-top:1px solid #edf0f5;color:#293654;font-size:12px}
+    .admin-input[type="color"]{height:41px;padding:4px}
+    .admin-inline-check{display:flex!important;align-items:center;gap:6px;margin-top:7px!important;font-weight:650!important}
+    .admin-inline-check input{accent-color:#5d5adf}
+    .preview-featured{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:8px;padding:10px 10px 0}
+    .preview-carousel{display:grid;min-height:190px;place-items:center;color:#d5d9f4;background:linear-gradient(115deg,#1d1d4c,#36317d 58%,#5448ad);border-radius:14px;font-size:10px;font-weight:850}
+    .preview-featured .promo-card{min-height:190px;border-radius:14px}
+    .preview-featured .promo-art{flex-basis:62px;min-height:62px}
+    .preview-featured .promo-copy{padding:9px 11px}
+    .preview-featured .promo-copy h2{font-size:13px}
+    .preview-featured .promo-copy p{font-size:9px;margin:4px 0 7px}
+    .preview-featured .promo-link{padding:6px 8px;font-size:8px}
     .admin-current-files{display:flex;gap:8px;flex-wrap:wrap;padding:10px 12px;border:1px solid #e6eaf2;border-radius:11px;background:#f8faff}
     .admin-current-files a{color:#3158c7;font-size:10px;font-weight:850;text-decoration:none}
     .admin-current-files a:hover{text-decoration:underline}
@@ -184,18 +196,31 @@
             <form id="siteSettingsForm" class="admin-form-grid">
               <div class="admin-field"><label for="siteTickerEnabled">নিউজ টিকার</label><select class="admin-select" id="siteTickerEnabled"><option value="true">চালু</option><option value="false">বন্ধ</option></select></div>
               <div class="admin-field"><label for="siteTickerDirection">লেখার চলার দিক</label><select class="admin-select" id="siteTickerDirection"><option value="left">ডান দিক থেকে বামে</option><option value="right">বাম দিক থেকে ডানে</option></select></div>
-              <div class="admin-field full"><label for="siteTickerText">নিউজ / আপডেটের লেখা</label><textarea class="admin-textarea" id="siteTickerText" maxlength="1800" placeholder="প্রতি লাইনে একটি আপডেট লিখুন; সর্বোচ্চ ৮টি লাইন"></textarea><p class="admin-modal-note">প্রতি লাইনে একটি বার্তা লিখুন। সর্বোচ্চ ৮টি বার্তা, প্রতিটি ১৮০ অক্ষরের মধ্যে।</p></div>
+              <div class="admin-field full"><label for="siteTickerText">নিউজ / আপডেটের লেখা</label><textarea class="admin-textarea" id="siteTickerText" maxlength="12000" placeholder="প্রতি লাইনে একটি নোটিশ লিখুন; দীর্ঘ নোটিশও দেওয়া যাবে"></textarea><p class="admin-modal-note">সর্বোচ্চ ১২,০০০ অক্ষর; সর্বোচ্চ ১২টি নোটিশ, প্রতিটি ১,০০০ অক্ষর পর্যন্ত। দীর্ঘ লেখা ধীরে স্লাইড হবে।</p></div>
+              <div class="admin-field"><label for="siteTickerBackground">টিকারের ব্যাকগ্রাউন্ড রং</label><input class="admin-input" id="siteTickerBackground" type="color" value="#1b3268"></div>
+              <div class="admin-field"><label for="siteTickerTextColor">টিকারের লেখার রং</label><input class="admin-input" id="siteTickerTextColor" type="color" value="#f5f7ff"></div>
+              <div class="admin-field"><label for="siteTickerAccent">টিকারের আলো / হাইলাইট রং</label><input class="admin-input" id="siteTickerAccent" type="color" value="#83e3c5"></div>
+              <div class="admin-field full"><h3 class="custom-section-title">স্লাইডারের পাশের প্রচার</h3></div>
+              <div class="admin-field"><label for="sitePromoEnabled">প্রচার কার্ড</label><select class="admin-select" id="sitePromoEnabled"><option value="true">চালু</option><option value="false">বন্ধ</option></select></div>
+              <div class="admin-field"><label for="sitePromoTitle">শিরোনাম / নাম</label><input class="admin-input" id="sitePromoTitle" maxlength="100" placeholder="প্রচার বা বিজ্ঞপ্তির শিরোনাম"></div>
+              <div class="admin-field full"><label for="sitePromoBody">তথ্য / সংবাদ</label><textarea class="admin-textarea" id="sitePromoBody" maxlength="1600" placeholder="প্রচার, কর্মকর্তা, এলাকা বা আপডেটের বিস্তারিত"></textarea></div>
+              <div class="admin-field"><label for="sitePromoImage">প্রচারের ছবি</label><input class="admin-input" id="sitePromoImage" type="file" accept="image/png,image/jpeg,image/webp"><span class="form-help">PNG/JPG/WebP, সর্বোচ্চ ২ MB</span><div class="admin-current-files" id="sitePromoCurrentImage"><span>এখনো ছবি যোগ করা হয়নি।</span></div><label class="admin-inline-check"><input id="clearPromoImage" type="checkbox"> বর্তমান ছবি সরান</label></div>
+              <div class="admin-field"><label for="sitePromoLinkLabel">লিংকের বাটন লেখা</label><input class="admin-input" id="sitePromoLinkLabel" maxlength="36" placeholder="বিস্তারিত দেখুন"></div>
+              <div class="admin-field full"><label for="sitePromoLinkUrl">লিংকের ঠিকানা (ঐচ্ছিক)</label><input class="admin-input" id="sitePromoLinkUrl" type="url" maxlength="2048" placeholder="https://example.com"></div>
+              <div class="admin-field full"><h3 class="custom-section-title">ফুটার</h3></div>
               <div class="admin-field"><label for="siteFooterTitle">ফুটারের শিরোনাম</label><input class="admin-input" id="siteFooterTitle" maxlength="48" placeholder="MlpAPK"></div>
               <div class="admin-field"><label for="siteDeveloperName">ডেভেলপার / পরিচালকের নাম</label><input class="admin-input" id="siteDeveloperName" maxlength="80" placeholder="আপনার নাম বা প্রতিষ্ঠানের নাম"></div>
               <div class="admin-field full"><label for="siteFooterAbout">ওয়েবসাইট সম্পর্কে</label><textarea class="admin-textarea" id="siteFooterAbout" maxlength="500" placeholder="আপনার সাইটের সংক্ষিপ্ত পরিচিতি"></textarea></div>
               <div class="admin-field full"><label for="siteContactEmail">যোগাযোগের ইমেইল</label><input class="admin-input" id="siteContactEmail" type="email" maxlength="254" placeholder="name@example.com"></div>
+              <div class="admin-field full"><label for="siteFooterImageFile">ফুটারের অ্যাডমিন / পরিচালকের ছবি</label><input class="admin-input" id="siteFooterImageFile" type="file" accept="image/png,image/jpeg,image/webp"><span class="form-help">PNG/JPG/WebP, সর্বোচ্চ ২ MB</span><div class="admin-current-files" id="siteFooterCurrentImage"><span>এখনো ছবি যোগ করা হয়নি।</span></div><label class="admin-inline-check"><input id="clearFooterImage" type="checkbox"> বর্তমান ছবি সরান</label></div>
               <div class="admin-field full"><p class="form-status" id="siteSettingsStatus" role="status"></p><div style="display:flex;justify-content:end"><button class="button" id="saveSiteSettings" type="submit">পরিবর্তন সংরক্ষণ</button></div></div>
             </form>
           </section>
           <section class="admin-card">
             <div class="admin-card-head"><div><h2>লাইভ প্রিভিউ</h2><p>এখানে লেখা বদলালে সংরক্ষণের আগেই প্রিভিউ আপডেট হবে।</p></div></div>
-            <div class="custom-site-preview"><div class="news-ticker preview-ticker" id="siteTickerPreview" aria-label="নিউজ টিকার প্রিভিউ"><span class="ticker-badge">আপডেট</span><div class="ticker-window"><div class="ticker-track" id="siteTickerPreviewTrack"></div></div></div>
-              <footer class="site-footer preview-footer"><div class="footer-main"><div><span class="footer-brand" id="siteFooterPreviewTitle">MlpAPK</span><p class="footer-about" id="siteFooterPreviewAbout"></p></div><div class="footer-contact" id="siteFooterPreviewContact"></div></div><div class="footer-bottom"><span>© <span id="siteFooterPreviewYear"></span> <span id="siteFooterPreviewBottomTitle">MlpAPK</span></span><span id="siteFooterPreviewDeveloper"></span></div></footer>
+            <div class="custom-site-preview"><div class="featured-layout has-promo preview-featured" id="siteFeaturedPreview"><div class="carousel preview-carousel"><div class="preview-carousel-label">আপনার অ্যাপ স্লাইডার</div></div><aside class="promo-card" id="sitePromoPreview"><div class="promo-art"><img id="sitePromoPreviewImage" alt="" hidden><span id="sitePromoPreviewFallback">✦</span></div><div class="promo-copy"><span class="promo-kicker">বিশেষ খবর</span><h2 id="sitePromoPreviewTitle"></h2><p id="sitePromoPreviewBody"></p><a class="promo-link" id="sitePromoPreviewLink" href="#" hidden></a></div></aside></div>
+              <div class="news-ticker preview-ticker" id="siteTickerPreview" aria-label="নিউজ টিকার প্রিভিউ"><span class="ticker-badge">আপডেট</span><div class="ticker-window"><div class="ticker-track" id="siteTickerPreviewTrack"></div></div></div>
+              <footer class="site-footer preview-footer"><div class="footer-main"><div class="footer-brand-block"><span class="footer-mark"><img id="siteFooterPreviewImage" alt="" hidden><span id="siteFooterPreviewFallback">M</span></span><div><span class="footer-brand" id="siteFooterPreviewTitle">MlpAPK</span><p class="footer-about" id="siteFooterPreviewAbout"></p></div></div><div class="footer-contact" id="siteFooterPreviewContact"></div></div><div class="footer-bottom"><span>© <span id="siteFooterPreviewYear"></span> <span id="siteFooterPreviewBottomTitle">MlpAPK</span></span><span id="siteFooterPreviewDeveloper"></span></div></footer>
             </div>
           </section>
         </section>
@@ -236,6 +261,7 @@
         <div class="admin-field"><label for="editCustomerPassword">নতুন পাসওয়ার্ড সেট করুন</label><input class="admin-input" id="editCustomerPassword" type="password" minlength="6" maxlength="64" pattern="[A-Za-z0-9]{6,64}" autocomplete="new-password" placeholder="৬–৬৪টি অক্ষর বা সংখ্যা"></div>
         <div class="admin-field"><label>&nbsp;</label><button class="admin-small-button" type="button" id="setCustomerPassword">গ্রাহকের পাসওয়ার্ড বদলান</button></div>
         <div class="admin-field full"><p class="admin-modal-note">নতুন পাসওয়ার্ড গ্রাহককে নিরাপদভাবে জানিয়ে দিন। পাসওয়ার্ড দেখা বা লগে রাখা হবে না। ইমেইল রিসেটের জন্য কাস্টম SMTP দরকার হতে পারে।</p></div>
+        <div class="admin-field full"><p class="form-status" id="customerSaveStatus" role="status"></p></div>
         <div class="admin-field full admin-modal-actions"><button class="admin-small-button bad" type="button" id="deleteCustomerButton">অ্যাকাউন্ট ও অ্যাপ মুছুন</button><div><button class="admin-small-button" type="button" id="resetCustomerPassword">রিসেট ইমেইল পাঠান</button><button class="admin-small-button" type="button" data-close-modal="customerModal">বাতিল</button><button class="button" id="saveCustomerChanges" type="submit">গ্রাহক তথ্য সংরক্ষণ</button></div></div>
       </form>
     </div>
@@ -256,7 +282,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script type="module">
-    import { supabase, ADMIN_UID, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, escapeHTML, logoURL, apkURL, fileSize, formatDate } from "/assets/config.js";
+    import { supabase, ADMIN_UID, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, escapeHTML, logoURL, apkURL, siteAssetURL, fileSize, formatDate } from "/assets/config.js?v=20261206-site-2";
     const loginSection = document.getElementById("adminLogin");
     const dashboard = document.getElementById("adminDashboard");
     const toast = document.getElementById("toast");
@@ -270,10 +296,20 @@
       ticker_enabled: false,
       ticker_direction: "left",
       ticker_text: "",
+      ticker_background_color: "#1b3268",
+      ticker_text_color: "#f5f7ff",
+      ticker_accent_color: "#83e3c5",
+      promo_enabled: false,
+      promo_title: "",
+      promo_body: "",
+      promo_image_path: "",
+      promo_link_label: "",
+      promo_link_url: "",
       footer_title: "MlpAPK",
       footer_about: "Android অ্যাপের বিস্তারিত, রেটিং ও APK ডাউনলোড—এক জায়গায়।",
       contact_email: "",
       developer_name: "",
+      footer_image_path: "",
     };
     let selectedOwnerFilter = null;
     let toastTimer = 0;
@@ -334,23 +370,89 @@
         ticker_enabled: byId("siteTickerEnabled").value === "true",
         ticker_direction: byId("siteTickerDirection").value,
         ticker_text: byId("siteTickerText").value.trim(),
+        ticker_background_color: byId("siteTickerBackground").value,
+        ticker_text_color: byId("siteTickerTextColor").value,
+        ticker_accent_color: byId("siteTickerAccent").value,
+        promo_enabled: byId("sitePromoEnabled").value === "true",
+        promo_title: byId("sitePromoTitle").value.trim(),
+        promo_body: byId("sitePromoBody").value.trim(),
+        promo_image_path: siteSettings.promo_image_path || "",
+        promo_link_label: byId("sitePromoLinkLabel").value.trim(),
+        promo_link_url: byId("sitePromoLinkUrl").value.trim(),
         footer_title: byId("siteFooterTitle").value.trim(),
         footer_about: byId("siteFooterAbout").value.trim(),
         contact_email: byId("siteContactEmail").value.trim(),
         developer_name: byId("siteDeveloperName").value.trim(),
+        footer_image_path: siteSettings.footer_image_path || "",
       };
     }
     function renderTicker(track, settings) {
       const messages = String(settings.ticker_text || "").split(/\r?\n/).map(line => line.trim()).filter(Boolean);
       const content = messages.map(message => '<span class="ticker-item">' + escapeHTML(message) + '</span>').join("");
       track.innerHTML = content ? '<div class="ticker-content">' + content + '</div><div class="ticker-content" aria-hidden="true">' + content + '</div>' : "";
+      const firstCopy = track.querySelector(".ticker-content");
+      if (firstCopy) track.style.animationDuration = Math.max(36, Math.min(420, Math.ceil(firstCopy.scrollWidth / 55))) + "s";
+    }
+    function validSiteLink(value) {
+      if (!value) return "";
+      try {
+        const url = new URL(value, location.origin);
+        return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+      } catch (_) { return ""; }
+    }
+    function renderPreviewImage(inputId, savedPath, imageId, fallbackId) {
+      const input = byId(inputId);
+      const image = byId(imageId);
+      const fallback = byId(fallbackId);
+      const file = input?.files?.[0];
+      if (input?.id === "sitePromoImage" && byId("clearPromoImage").checked) savedPath = "";
+      if (input?.id === "siteFooterImageFile" && byId("clearFooterImage").checked) savedPath = "";
+      if (file) {
+        const key = file.name + ":" + file.lastModified;
+        if (image.dataset.previewKey !== key) {
+          if (image.dataset.previewURL) URL.revokeObjectURL(image.dataset.previewURL);
+          image.dataset.previewURL = URL.createObjectURL(file);
+          image.dataset.previewKey = key;
+        }
+        image.src = image.dataset.previewURL;
+        image.hidden = false;
+        fallback.hidden = true;
+        return;
+      }
+      if (image.dataset.previewURL) URL.revokeObjectURL(image.dataset.previewURL);
+      delete image.dataset.previewURL;
+      delete image.dataset.previewKey;
+      if (savedPath) {
+        image.src = siteAssetURL(savedPath);
+        image.hidden = false;
+        image.onerror = () => { image.hidden = true; fallback.hidden = false; };
+        fallback.hidden = true;
+      } else {
+        image.removeAttribute("src");
+        image.hidden = true;
+        fallback.hidden = false;
+      }
     }
     function renderSitePreview() {
       const settings = readSiteSettingsForm();
       const ticker = byId("siteTickerPreview");
       ticker.hidden = !settings.ticker_enabled || !settings.ticker_text.trim();
       ticker.dataset.direction = settings.ticker_direction;
+      ticker.style.setProperty("--ticker-background", settings.ticker_background_color);
+      ticker.style.setProperty("--ticker-text", settings.ticker_text_color);
+      ticker.style.setProperty("--ticker-accent", settings.ticker_accent_color);
       renderTicker(byId("siteTickerPreviewTrack"), settings);
+      const promoEnabled = settings.promo_enabled && Boolean(settings.promo_title || settings.promo_body);
+      byId("siteFeaturedPreview").classList.toggle("has-promo", promoEnabled);
+      byId("sitePromoPreview").hidden = !promoEnabled;
+      byId("sitePromoPreviewTitle").textContent = settings.promo_title;
+      byId("sitePromoPreviewBody").textContent = settings.promo_body;
+      renderPreviewImage("sitePromoImage", settings.promo_image_path, "sitePromoPreviewImage", "sitePromoPreviewFallback");
+      const promoLink = byId("sitePromoPreviewLink");
+      const promoURL = validSiteLink(settings.promo_link_url);
+      promoLink.hidden = !promoEnabled || !promoURL;
+      promoLink.href = promoURL || "#";
+      promoLink.textContent = (settings.promo_link_label || "আরও জানুন") + " →";
       const title = settings.footer_title || "MlpAPK";
       byId("siteFooterPreviewTitle").textContent = title;
       byId("siteFooterPreviewBottomTitle").textContent = title;
@@ -360,15 +462,30 @@
       byId("siteFooterPreviewContact").innerHTML = settings.contact_email
         ? '<a href="mailto:' + escapeHTML(settings.contact_email) + '">✉ ' + escapeHTML(settings.contact_email) + '</a>'
         : '<span class="footer-contact-hint">যোগাযোগের ইমেইল যোগ করুন</span>';
+      renderPreviewImage("siteFooterImageFile", settings.footer_image_path, "siteFooterPreviewImage", "siteFooterPreviewFallback");
+    }
+    function imageReference(path, label) {
+      if (!path) return '<span>এখনো ছবি যোগ করা হয়নি।</span>';
+      return '<a href="' + escapeHTML(siteAssetURL(path)) + '" target="_blank" rel="noopener">বর্তমান ছবি দেখুন · ' + escapeHTML(label) + '</a>';
     }
     function fillSiteSettingsForm() {
       byId("siteTickerEnabled").value = String(siteSettings.ticker_enabled);
       byId("siteTickerDirection").value = siteSettings.ticker_direction;
       byId("siteTickerText").value = siteSettings.ticker_text;
+      byId("siteTickerBackground").value = siteSettings.ticker_background_color || "#1b3268";
+      byId("siteTickerTextColor").value = siteSettings.ticker_text_color || "#f5f7ff";
+      byId("siteTickerAccent").value = siteSettings.ticker_accent_color || "#83e3c5";
+      byId("sitePromoEnabled").value = String(siteSettings.promo_enabled);
+      byId("sitePromoTitle").value = siteSettings.promo_title || "";
+      byId("sitePromoBody").value = siteSettings.promo_body || "";
+      byId("sitePromoLinkLabel").value = siteSettings.promo_link_label || "";
+      byId("sitePromoLinkUrl").value = siteSettings.promo_link_url || "";
       byId("siteFooterTitle").value = siteSettings.footer_title;
       byId("siteFooterAbout").value = siteSettings.footer_about;
       byId("siteContactEmail").value = siteSettings.contact_email;
       byId("siteDeveloperName").value = siteSettings.developer_name;
+      byId("sitePromoCurrentImage").innerHTML = imageReference(siteSettings.promo_image_path, "প্রচারের ছবি");
+      byId("siteFooterCurrentImage").innerHTML = imageReference(siteSettings.footer_image_path, "ফুটারের ছবি");
       renderSitePreview();
     }
     function openPage(page) {
@@ -474,7 +591,7 @@
         supabase.from("profiles").select("id,email,display_name,phone,account_status,plan_status,monthly_upload_limit,trial_ends_at,paid_until,free_app_used_at,created_at").order("created_at", { ascending: false }),
         supabase.from("admin_audit_log").select("id,actor_id,subject_user_id,app_id,event,details,created_at").order("created_at", { ascending: false }).limit(100),
         supabase.from("reviews").select("id,app_id,user_id,author_name,rating,comment,created_at").order("created_at", { ascending: false }),
-        supabase.from("site_settings").select("id,ticker_enabled,ticker_direction,ticker_text,footer_title,footer_about,contact_email,developer_name").eq("id", 1).maybeSingle(),
+        supabase.from("site_settings").select("id,ticker_enabled,ticker_direction,ticker_text,ticker_background_color,ticker_text_color,ticker_accent_color,promo_enabled,promo_title,promo_body,promo_image_path,promo_link_label,promo_link_url,footer_title,footer_about,contact_email,developer_name,footer_image_path").eq("id", 1).maybeSingle(),
       ]);
       if (appResult.error || customerResult.error) {
         showToast("ডেটাবেস আপডেট চালু হয়নি। আগে account-management.sql চালান।", true);
@@ -563,6 +680,21 @@
       const { error } = await supabase.storage.from(bucket).upload(path, file, { contentType: mimeType, upsert: false });
       if (error) throw error;
       return path;
+    }
+    async function uploadSiteImage(file) {
+      if (!file) return null;
+      const allowed = { "image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp" };
+      if (!allowed[file.type] || file.size > 2 * 1024 * 1024) {
+        throw new Error("ছবি PNG/JPG/WebP হতে হবে এবং ২ MB-এর কম হতে হবে।");
+      }
+      const path = "site/" + Date.now() + "-" + crypto.randomUUID() + allowed[file.type];
+      const { error } = await supabase.storage.from("site-assets").upload(path, file, { contentType: file.type, upsert: false });
+      if (error) throw new Error("ছবি আপলোড হয়নি: " + error.message);
+      return path;
+    }
+    async function removeSiteImage(path) {
+      if (!path) return null;
+      return supabase.storage.from("site-assets").remove(Array.isArray(path) ? path : [path]);
     }
     async function removeApp(app) {
       if (!confirm("“" + app.name + "” এবং এর APK/লোগো স্থায়ীভাবে মুছবেন?")) return;
@@ -709,6 +841,7 @@
       const button = byId("saveCustomerChanges");
       button.disabled = true;
       button.textContent = "সংরক্ষণ হচ্ছে…";
+      setStatus("customerSaveStatus", "গ্রাহকের তথ্য সংরক্ষণ হচ্ছে…");
       try {
         const date = byId("editPaidUntil").value;
         const result = await adminAction("update_customer", {
@@ -722,39 +855,80 @@
           paid_until: date ? new Date(date + "T23:59:59").toISOString() : null,
         });
         byId("customerModal").classList.remove("open");
+        setStatus("customerSaveStatus", "সংরক্ষণ সম্পন্ন হয়েছে।");
         showToast(result.message);
         await loadDashboard();
       } catch (error) {
+        setStatus("customerSaveStatus", error.message || "গ্রাহকের তথ্য সংরক্ষণ হয়নি।", true);
         showToast(error.message, true);
       } finally { button.disabled = false; button.textContent = "গ্রাহক তথ্য সংরক্ষণ"; }
     });
-    ["siteTickerEnabled", "siteTickerDirection", "siteTickerText", "siteFooterTitle", "siteFooterAbout", "siteContactEmail", "siteDeveloperName"]
+    ["siteTickerEnabled", "siteTickerDirection", "siteTickerText", "siteTickerBackground", "siteTickerTextColor", "siteTickerAccent", "sitePromoEnabled", "sitePromoTitle", "sitePromoBody", "sitePromoLinkLabel", "sitePromoLinkUrl", "siteFooterTitle", "siteFooterAbout", "siteContactEmail", "siteDeveloperName"]
       .forEach(id => byId(id).addEventListener("input", renderSitePreview));
-    ["siteTickerEnabled", "siteTickerDirection"].forEach(id => byId(id).addEventListener("change", renderSitePreview));
+    ["siteTickerEnabled", "siteTickerDirection", "sitePromoEnabled", "clearPromoImage", "clearFooterImage", "sitePromoImage", "siteFooterImageFile"]
+      .forEach(id => byId(id).addEventListener("change", renderSitePreview));
     byId("siteSettingsForm").addEventListener("submit", async event => {
       event.preventDefault();
       const settings = readSiteSettingsForm();
       const messages = settings.ticker_text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-      if (messages.length > 8 || messages.some(message => message.length > 180)) {
-        setStatus("siteSettingsStatus", "সর্বোচ্চ ৮টি বার্তা দিন; প্রতিটি ১৮০ অক্ষরের মধ্যে হতে হবে।", true);
+      if (settings.ticker_text.length > 12000 || messages.length > 12 || messages.some(message => message.length > 1000)) {
+        setStatus("siteSettingsStatus", "নিউজে সর্বোচ্চ ১২,০০০ অক্ষর, ১২টি লাইন; প্রতি লাইনে সর্বোচ্চ ১,০০০ অক্ষর দিন।", true);
         return;
       }
       if (settings.contact_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(settings.contact_email)) {
         setStatus("siteSettingsStatus", "সঠিক যোগাযোগের ইমেইল ঠিকানা দিন।", true);
         return;
       }
+      if (settings.promo_title.length > 100 || settings.promo_body.length > 1600 || settings.promo_link_label.length > 36) {
+        setStatus("siteSettingsStatus", "প্রচারের শিরোনাম, বিবরণ বা বাটনের লেখা নির্ধারিত সীমার মধ্যে দিন।", true);
+        return;
+      }
+      if (settings.promo_link_url && !validSiteLink(settings.promo_link_url)) {
+        setStatus("siteSettingsStatus", "প্রচারের লিংকে সঠিক https:// বা http:// ঠিকানা দিন।", true);
+        return;
+      }
+      const promoFile = byId("sitePromoImage").files?.[0] || null;
+      const footerFile = byId("siteFooterImageFile").files?.[0] || null;
+      for (const file of [promoFile, footerFile].filter(Boolean)) {
+        if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 2 * 1024 * 1024) {
+          setStatus("siteSettingsStatus", "ছবি PNG/JPG/WebP হতে হবে এবং ২ MB-এর কম হতে হবে।", true);
+          return;
+        }
+      }
       const button = byId("saveSiteSettings");
       button.disabled = true;
       button.textContent = "সংরক্ষণ হচ্ছে…";
       setStatus("siteSettingsStatus", "পরিবর্তন সংরক্ষণ হচ্ছে…");
+      const oldPromoPath = siteSettings.promo_image_path || "";
+      const oldFooterPath = siteSettings.footer_image_path || "";
+      const newlyUploaded = [];
+      let settingsSaved = false;
       try {
+        if (promoFile) {
+          settings.promo_image_path = await uploadSiteImage(promoFile);
+          newlyUploaded.push(settings.promo_image_path);
+        } else if (byId("clearPromoImage").checked) settings.promo_image_path = "";
+        if (footerFile) {
+          settings.footer_image_path = await uploadSiteImage(footerFile);
+          newlyUploaded.push(settings.footer_image_path);
+        } else if (byId("clearFooterImage").checked) settings.footer_image_path = "";
         const result = await adminAction("update_site_settings", { settings });
-        siteSettings = { ...siteSettings, ...settings };
+        settingsSaved = true;
+        siteSettings = { ...siteSettings, ...settings, ...(result.settings || {}) };
+        byId("sitePromoImage").value = "";
+        byId("siteFooterImageFile").value = "";
+        byId("clearPromoImage").checked = false;
+        byId("clearFooterImage").checked = false;
         setStatus("siteSettingsStatus", result.message || "সাইটের পরিবর্তন সংরক্ষিত হয়েছে।");
-        renderSitePreview();
         await loadDashboard();
+        const removed = await Promise.all([
+          oldPromoPath && oldPromoPath !== siteSettings.promo_image_path ? removeSiteImage(oldPromoPath) : Promise.resolve({ error: null }),
+          oldFooterPath && oldFooterPath !== siteSettings.footer_image_path ? removeSiteImage(oldFooterPath) : Promise.resolve({ error: null }),
+        ]);
+        if (removed.some(item => item?.error)) setStatus("siteSettingsStatus", "তথ্য সংরক্ষিত হয়েছে; পুরোনো একটি ছবি স্টোরেজে রয়ে গেছে।", true);
         showToast(result.message || "সাইটের পরিবর্তন সংরক্ষিত হয়েছে।");
       } catch (error) {
+        if (!settingsSaved && newlyUploaded.length) await removeSiteImage(newlyUploaded).catch(() => {});
         setStatus("siteSettingsStatus", error.message || "সাইটের পরিবর্তন সংরক্ষণ হয়নি।", true);
       } finally {
         button.disabled = false;

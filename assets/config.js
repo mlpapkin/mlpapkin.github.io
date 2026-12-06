@@ -16,6 +16,11 @@ export function logoURL(path) {
   return supabase.storage.from("app-logos").getPublicUrl(path).data.publicUrl;
 }
 
+export function siteAssetURL(path) {
+  if (!path) return "";
+  return supabase.storage.from("site-assets").getPublicUrl(path).data.publicUrl;
+}
+
 export function apkURL(path, name, version) {
   if (!path) return "#";
   const url = new URL(supabase.storage.from("apks").getPublicUrl(path).data.publicUrl);
